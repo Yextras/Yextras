@@ -1,745 +1,634 @@
-from pathlib import Path
-
-HTML_TEMPLATE = r"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yextras — Portal</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #070709;
-      --surface: #0f1014;
-      --surface-2: #16181f;
-      --border: #232630;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(7, 7, 9, 0.88);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-    }
-
-    nav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .nav-btn:hover {
-      color: var(--text);
-      background: var(--surface);
-    }
-
-    .nav-btn.active {
-      color: var(--text);
-      background: var(--surface-2);
-      border-color: var(--border);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--accent);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-    }
-
-    main {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 28px 20px 60px;
-      flex: 1;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 36px 28px;
-      margin-bottom: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .hero h1 {
-      font-size: 2rem;
-      letter-spacing: -0.03em;
-      margin-bottom: 8px;
-    }
-
-    .hero p {
-      color: var(--muted);
-      max-width: 560px;
-      line-height: 1.55;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    .card h3 {
-      font-size: 1.05rem;
-      margin-bottom: 8px;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-
-    .stat-val {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin-top: 6px;
-      color: var(--accent);
-    }
-
-    .form-box {
-      max-width: 440px;
-      margin: 20px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: rgba(59, 130, 246, 0.15);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-
-    .post-item {
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .post-item:last-child {
-      border-bottom: none;
-    }
-
-    .post-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .notice {
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      margin-top: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .maintenance-banner {
-      display: none;
-      background: rgba(239, 68, 68, 0.14);
-      border-bottom: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fecaca;
-      text-align: center;
-      padding: 8px 16px;
-      font-size: 0.88rem;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .hidden { display: none !important; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yextras — Multiplayer Portal</title>
+    <style>
+        :root {
+            --page-bg: #07090f;
+            --card-bg: #0e1320;
+            --card-border: #1e273d;
+            --text-main: #f4f7fb;
+            --text-muted: #9aa6bd;
+            --accent-line: #3b82f6;
+        }
+        body.theme-obsidian {
+            --page-bg: #060608;
+            --card-bg: #0d0e12;
+            --card-border: #20232b;
+            --accent-line: #64748b;
+        }
+        body.theme-midnight {
+            --page-bg: #050b14;
+            --card-bg: #0b1626;
+            --card-border: #1a304d;
+            --accent-line: #38bdf8;
+        }
+        body.theme-slate {
+            --page-bg: #101318;
+            --card-bg: #181d25;
+            --card-border: #2b3340;
+            --accent-line: #cbd5e1;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 28px 18px;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            margin-bottom: 22px;
+        }
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            margin: 0;
+        }
+        .tagline {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav button {
+            width: auto;
+            margin-top: 0;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 14px;
+            border-radius: 8px;
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #2c3548;
+            cursor: pointer;
+        }
+        .nav button.active {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-top: 3px solid var(--accent-line);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+        .card h2, .card h3 {
+            margin: 0 0 10px;
+        }
+        .muted {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.55;
+            margin: 0 0 14px;
+        }
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin: 12px 0 6px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--page-bg);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        /* STRICT BUTTON RULE: Only #000000 (white text) or #ffffff (black text) */
+        .btn, button {
+            display: inline-block;
+            width: 100%;
+            padding: 11px 16px;
+            margin-top: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #ffffff;
+        }
+        .btn-black, button.btn-black {
+            background: #000000;
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+        .btn-white, button.btn-white {
+            background: #ffffff;
+            color: #000000;
+            border-color: #000000;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #ffffff;
+            color: #000000;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .sub-panel {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--page-bg);
+        }
+        .ip-box {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #ffffff;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .danger-note {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--card-border);
+        }
+        .page-view {
+            display: none;
+        }
+        .page-view.active {
+            display: block;
+        }
+        .notice {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--page-bg);
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+    </style>
 </head>
-<body>
-
-  <div id="maintenanceBanner" class="maintenance-banner">
-    Maintenance mode is active. Some portal actions may be limited.
-  </div>
-
-  <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Yextras</span>
-      <span id="modeBadge" class="badge">Cloudflare Pages</span>
-    </div>
-
-    <nav>
-      <button class="nav-btn active" data-view="home">Portal</button>
-      <button class="nav-btn" data-view="updates">Announcements</button>
-      <button class="nav-btn" data-view="admin">Admin</button>
-      <button class="nav-btn" data-view="account">Account</button>
-    </nav>
-
-    <div class="header-actions">
-      <a class="btn btn-primary" href="__DISCORD_INVITE__" target="_blank" rel="noopener noreferrer">
-        Join Discord
-      </a>
-    </div>
-  </header>
-
-  <main>
-    <section id="view-home" class="view active">
-      <div class="hero">
+<body class="theme-obsidian">
+<div class="container">
+    <header class="topbar">
         <div>
-          <h1>Welcome to Yextras</h1>
-          <p>
-            Official community hub, updates board, and member portal—running on static
-            Cloudflare Pages with zero server downtime.
-          </p>
-          <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <a class="btn btn-primary" href="__DISCORD_INVITE__" target="_blank" rel="noopener noreferrer">
-              Join the Discord Server
-            </a>
-            <button class="btn" onclick="copyInvite()">Copy Invite Link</button>
-            <button class="btn" onclick="switchView('account')">Member Sign In</button>
-          </div>
-          <div id="copyMsg" class="notice hidden">Copied __DISCORD_INVITE__</div>
+            <h1 class="brand">Yextras</h1>
+            <p class="tagline">Multiplayer Portal &amp; Community Hub</p>
         </div>
-      </div>
+        <nav class="nav" aria-label="Primary Navigation">
+            <button type="button" data-page="home" class="active" onclick="showPage('home')">Home</button>
+            <button type="button" data-page="minecraft" onclick="showPage('minecraft')">Minecraft Server</button>
+            <button type="button" data-page="team" onclick="showPage('team')">Team</button>
+            <button type="button" data-page="about" onclick="showPage('about')">About</button>
+            <button type="button" data-page="settings" onclick="showPage('settings')">Settings</button>
+        </nav>
+    </header>
 
-      <div class="grid">
-        <div class="card">
-          <h3>Hosting Status</h3>
-          <p>Static edge deployment via Cloudflare Pages. No 7-day trial credits.</p>
-          <div class="stat-val">Online</div>
-        </div>
-        <div class="card">
-          <h3>Announcements</h3>
-          <p>Latest portal posts and community drops.</p>
-          <div class="stat-val" id="statPosts">0</div>
-        </div>
-        <div class="card">
-          <h3>Auth State</h3>
-          <p id="statUserSub">Sign in or verify via email 2FA code.</p>
-          <div class="stat-val" id="statUser" style="font-size:1.25rem; margin-top:12px;">Guest</div>
-        </div>
-      </div>
+    <!-- HOME PAGE -->
+    <main id="page-home" class="page-view active">
+        <div class="grid-2">
+            <div>
+                <section class="card">
+                    <h2>Community &amp; Socials</h2>
+                    <p class="muted">Jump into official announcements, voice chats, and video uploads.</p>
+                    <a class="btn btn-white" href="https://discord.gg/2NhnGTUt9" target="_blank" rel="noopener">Official Discord</a>
+                    <a class="btn btn-black" href="https://youtube.com/@UnstablePlays" target="_blank" rel="noopener">YouTube Channel</a>
+                </section>
 
-      <div class="card">
-        <h3>Latest Updates</h3>
-        <div id="homePostsList"></div>
-      </div>
+                <section class="card">
+                    <h3>Featured Project: UnitySMP</h3>
+                    <p class="muted">
+                        Minecraft Java Edition (v1.21.11) multiplayer server featuring Skyblock, Skygen,
+                        Bed Wars, and custom plugins.
+                    </p>
+                    <button type="button" class="btn-white" onclick="showPage('minecraft')">View Server Details</button>
+                </section>
+            </div>
+
+            <div>
+                <!-- LOGGED OUT VIEW -->
+                <div id="auth-logged-out">
+                    <section class="card">
+                        <h3>Log In</h3>
+                        <label for="login-user">Username</label>
+                        <input id="login-user" type="text" autocomplete="username" placeholder="Your username">
+                        <label for="login-pass">Password</label>
+                        <input id="login-pass" type="password" autocomplete="current-password" placeholder="Your password">
+                        <button class="btn-white" type="button" onclick="handleLogin()">Log In</button>
+
+                        <div id="login-2fa-box" class="sub-panel" style="display:none;">
+                            <p class="muted">Demo 2FA code generated (shown in alert / console since GitHub Pages has no SMTP).</p>
+                            <label for="login-2fa-code">6-Digit Code</label>
+                            <input id="login-2fa-code" type="text" maxlength="6" placeholder="123456">
+                            <button class="btn-black" type="button" onclick="handleVerifyLogin2FA()">Verify Code</button>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h3>Create Account</h3>
+                        <p class="muted">The first registered account automatically receives the Owner role. Accounts are saved in your browser's localStorage for GitHub Pages.</p>
+                        <label for="signup-user">Username</label>
+                        <input id="signup-user" type="text" autocomplete="username" placeholder="Choose username">
+                        <label for="signup-email">Email</label>
+                        <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com">
+                        <label for="signup-pass">Password</label>
+                        <input id="signup-pass" type="password" autocomplete="new-password" placeholder="Create password">
+                        <button class="btn-black" type="button" onclick="handleSignup()">Sign Up</button>
+                    </section>
+                </div>
+
+                <!-- LOGGED IN VIEW -->
+                <div id="auth-logged-in" style="display:none;">
+                    <section class="card">
+                        <h3>
+                            Welcome, <span id="welcome-username"></span>
+                            <span id="owner-badge" class="badge" style="display:none;">[Owner]</span>
+                        </h3>
+                        <p class="muted">Signed in to your Yextras account.</p>
+                        <button class="btn-black" type="button" onclick="handleLogout()">Log Out</button>
+
+                        <div class="sub-panel">
+                            <h3>Account Settings</h3>
+
+                            <label for="rename-input">Rename Username</label>
+                            <input id="rename-input" type="text" placeholder="New username">
+                            <button class="btn-white" type="button" onclick="handleRename()">Save Username</button>
+
+                            <label for="email-input">Change Email</label>
+                            <input id="email-input" type="email" placeholder="New email address">
+                            <button class="btn-black" type="button" onclick="handleSendEmailCode()">Send 6-Digit Code</button>
+
+                            <div id="email-verify-box" class="sub-panel" style="display:none;">
+                                <label for="email-code-input">Verification Code</label>
+                                <input id="email-code-input" type="text" maxlength="6" placeholder="123456">
+                                <button class="btn-white" type="button" onclick="handleConfirmEmail()">Confirm Email</button>
+                            </div>
+
+                            <label for="old-pass-input">Current Password</label>
+                            <input id="old-pass-input" type="password" placeholder="Current password">
+                            <label for="new-pass-input">New Password</label>
+                            <input id="new-pass-input" type="password" placeholder="New password">
+                            <button class="btn-black" type="button" onclick="handlePasswordChange()">Update Password</button>
+
+                            <label>Two-Factor Email Security (2FA)</label>
+                            <p class="muted">Status: <strong id="mfa-status-text">Disabled</strong></p>
+                            <button id="mfa-toggle-btn" class="btn-white" type="button" onclick="handleToggleMFA()">Enable 2FA</button>
+
+                            <div class="danger-note">
+                                <button class="btn-black" type="button" onclick="handleDeleteAccount()">Delete Account</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MINECRAFT PAGE -->
+    <section id="page-minecraft" class="page-view">
+        <div class="card">
+            <h2>UnitySMP — Minecraft Server</h2>
+            <p class="muted">Java Edition (v1.21.11) multiplayer server with Skyblock, Skygen, Bed Wars, and custom plugins.</p>
+            <label>Connection Address</label>
+            <div class="ip-box">play.unitysmp.internal</div>
+            <div class="sub-panel">
+                <h3>Included Modes &amp; Features</h3>
+                <p class="muted">Skyblock progression, Skygen economy, Bed Wars arenas, and custom server utilities.</p>
+            </div>
+            <button type="button" class="btn-white" onclick="showPage('home')">Back to Home</button>
+        </div>
     </section>
 
-    <section id="view-updates" class="view">
-      <div class="card">
-        <h3>All Community Announcements</h3>
-        <p style="margin-bottom: 14px;">Posted directly from the Yextras Admin Dashboard.</p>
-        <div id="allPostsList"></div>
-      </div>
-    </section>
-
-    <section id="view-admin" class="view">
-      <div id="adminLocked" class="card" style="text-align:center; padding: 40px 24px;">
-        <h3>Admin Access Required</h3>
-        <p style="margin: 8px 0 18px;">Sign in with an admin account to publish announcements or toggle maintenance mode.</p>
-        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="switchView('account')">Go to Sign In</button>
-          <button class="btn" onclick="enableDemoAdmin()">Preview Admin (Demo Mode)</button>
-        </div>
-      </div>
-
-      <div id="adminPanel" class="hidden">
-        <div class="grid">
-          <div class="card">
-            <h3>Publish Announcement</h3>
-            <div class="form-group" style="margin-top:12px;">
-              <label for="postTitle">Title</label>
-              <input id="postTitle" type="text" placeholder="e.g. Moved to Cloudflare Pages" />
-            </div>
-            <div class="form-group">
-              <label for="postBody">Message</label>
-              <textarea id="postBody" rows="3" placeholder="Write your update for the community..."></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="publishPost()">Publish Post</button>
-            <div id="adminNotice" class="notice hidden"></div>
-          </div>
-
-          <div class="card">
-            <h3>Portal Controls</h3>
-            <p style="margin-bottom:16px;">Quick toggles for the Yextras frontend.</p>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-              <button class="btn" onclick="toggleMaintenance()">Toggle Maintenance Banner</button>
-              <button class="btn btn-danger" onclick="clearDemoPosts()">Reset Local Posts</button>
-            </div>
-            <div class="notice" style="margin-top:16px;">
-              <strong>Discord Link:</strong><br/>
-              <span style="color:var(--muted);">__DISCORD_INVITE__</span>
-            </div>
-          </div>
-        </div>
-
+    <!-- TEAM PAGE -->
+    <section id="page-team" class="page-view">
         <div class="card">
-          <h3>Manage Posts</h3>
-          <div id="adminPostsList"></div>
+            <h2>Yextras Team</h2>
+            <div class="sub-panel">
+                <h3>Mohamed (Glitch King / GK)</h3>
+                <p class="muted">Sole Creator, Owner &amp; Lead Administrator</p>
+            </div>
+            <button type="button" class="btn-black" onclick="showPage('home')">Back to Home</button>
         </div>
-      </div>
     </section>
 
-    <section id="view-account" class="view">
-      <div class="form-box">
-        <h3 style="margin-bottom: 6px;">Member Account</h3>
-        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:18px;">
-          Sign in with email & password or 6-digit email OTP (2FA).
-        </p>
-
-        <div id="authSignedOut">
-          <div class="tabs">
-            <button class="nav-btn active" id="tabPass" onclick="setAuthTab('pass')">Password</button>
-            <button class="nav-btn" id="tabOtp" onclick="setAuthTab('otp')">Email 2FA Code</button>
-          </div>
-
-          <div class="form-group">
-            <label for="authEmail">Email</label>
-            <input id="authEmail" type="email" placeholder="you@example.com" />
-          </div>
-
-          <div id="passFields">
-            <div class="form-group">
-              <label for="authPassword">Password</label>
-              <input id="authPassword" type="password" placeholder="••••••••" />
-            </div>
-            <div style="display:flex; gap:10px;">
-              <button class="btn btn-primary" style="flex:1;" onclick="signInPassword()">Sign In</button>
-              <button class="btn" style="flex:1;" onclick="signUpPassword()">Sign Up</button>
-            </div>
-          </div>
-
-          <div id="otpFields" class="hidden">
-            <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="sendEmailOtp()">
-              Send 2FA Verification Code
-            </button>
-            <div class="form-group">
-              <label for="authToken">6-Digit Code</label>
-              <input id="authToken" type="text" placeholder="123456" />
-            </div>
-            <button class="btn" style="width:100%;" onclick="verifyEmailOtp()">Verify & Sign In</button>
-          </div>
+    <!-- ABOUT PAGE -->
+    <section id="page-about" class="page-view">
+        <div class="card">
+            <h2>About Yextras</h2>
+            <p class="muted">
+                Yextras is a gaming portal built around community hubs, creator channels, and the UnitySMP
+                Minecraft Java Edition (v1.21.11) experience.
+            </p>
+            <p class="muted">
+                It pairs a modular card layout with account management, demo 2FA, theme switching,
+                and strict black-and-white button controls — hosted statically on GitHub Pages.
+            </p>
+            <button type="button" class="btn-white" onclick="showPage('home')">Back to Home</button>
         </div>
-
-        <div id="authSignedIn" class="hidden">
-          <div class="notice" style="margin-bottom:14px;">
-            Signed in as <strong id="signedInEmail"></strong><br/>
-            Role: <span id="signedInRole" class="badge">member</span>
-          </div>
-          <button class="btn btn-danger" style="width:100%;" onclick="signOut()">Sign Out</button>
-        </div>
-
-        <div id="authNotice" class="notice hidden"></div>
-      </div>
     </section>
-  </main>
 
-  <footer>
-    Yextras &bull; Hosted on Cloudflare Pages &bull;
-    <a href="__DISCORD_INVITE__" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">
-      Discord
-    </a>
-  </footer>
-
-  <script>
-    const SUPABASE_URL = "__SUPABASE_URL__";
-    const SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
-    const ADMIN_EMAILS = ["__ADMIN_EMAIL__"];
-    const DISCORD_INVITE = "__DISCORD_INVITE__";
-
-    const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
-    const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-    let currentUser = null;
-    let isDemoAdmin = false;
-
-    const DEFAULT_POSTS = [
-      {
-        id: "welcome-1",
-        title: "Welcome to the new Yextras portal",
-        body: "We moved off Fly.io to Cloudflare Pages so the site stays online permanently with zero credit limits.",
-        date: new Date().toLocaleDateString()
-      }
-    ];
-
-    function getPosts() {
-      const saved = localStorage.getItem("yextras_posts");
-      return saved ? JSON.parse(saved) : [...DEFAULT_POSTS];
-    }
-
-    function savePosts(posts) {
-      localStorage.setItem("yextras_posts", JSON.stringify(posts));
-      renderPosts();
-    }
-
-    function renderPosts() {
-      const posts = getPosts();
-      document.getElementById("statPosts").textContent = posts.length;
-
-      const html = posts.length
-        ? posts.map(p => `
-            <div class="post-item">
-              <strong>${escapeHtml(p.title)}</strong>
-              <p style="color:var(--muted); margin-top:4px; font-size:0.92rem;">${escapeHtml(p.body)}</p>
-              <div class="post-meta">${escapeHtml(p.date)}</div>
+    <!-- SETTINGS PAGE -->
+    <section id="page-settings" class="page-view">
+        <div class="card">
+            <h2>Portal Settings</h2>
+            <p class="muted">Customize page and card surface themes while keeping buttons strictly black or white.</p>
+            <label for="theme-select">Surface Theme</label>
+            <select id="theme-select" onchange="applyPortalTheme(this.value)">
+                <option value="theme-obsidian">Obsidian Dark</option>
+                <option value="theme-midnight">Midnight Blue</option>
+                <option value="theme-slate">Slate Carbon</option>
+            </select>
+            <div class="sub-panel">
+                <h3>Security Status</h3>
+                <p class="muted">
+                    Session: <strong id="settings-session-user">Guest</strong><br>
+                    Role: <strong id="settings-session-role">visitor</strong><br>
+                    Email 2FA: <strong id="settings-session-mfa">Disabled</strong>
+                </p>
             </div>
-          `).join("")
-        : `<p style="color:var(--muted);">No announcements yet.</p>`;
-
-      document.getElementById("homePostsList").innerHTML = html;
-      document.getElementById("allPostsList").innerHTML = html;
-
-      document.getElementById("adminPostsList").innerHTML = posts.map(p => `
-        <div class="post-item" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-          <div>
-            <strong>${escapeHtml(p.title)}</strong>
-            <div class="post-meta">${escapeHtml(p.date)}</div>
-          </div>
-          <button class="btn btn-danger" onclick="deletePost('${p.id}')">Delete</button>
+            <button type="button" class="btn-black" onclick="showPage('home')">Back to Home</button>
         </div>
-      `).join("") || `<p style="color:var(--muted);">No posts to manage.</p>`;
+    </section>
+</div>
+
+<script>
+    const THEME_KEY = "yextras_portal_theme";
+    const USERS_KEY = "yextras_users_db";
+    const SESSION_KEY = "yextras_current_user";
+
+    let pending2FA = null;
+    let pendingEmail = null;
+
+    function loadUsers() {
+        try {
+            return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+        } catch {
+            return {};
+        }
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
+    function saveUsers(users) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
-    document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
-
-    function switchView(name) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById(`view-${name}`).classList.add("active");
-      document.querySelectorAll(".nav-btn[data-view]").forEach(b => {
-        b.classList.toggle("active", b.dataset.view === name);
-      });
+    function getCurrentUser() {
+        return localStorage.getItem(SESSION_KEY) || "";
     }
 
-    function copyInvite() {
-      navigator.clipboard.writeText(DISCORD_INVITE);
-      const msg = document.getElementById("copyMsg");
-      msg.classList.remove("hidden");
-      setTimeout(() => msg.classList.add("hidden"), 2500);
+    function setCurrentUser(username) {
+        if (username) localStorage.setItem(SESSION_KEY, username);
+        else localStorage.removeItem(SESSION_KEY);
     }
 
-    function isAdmin() {
-      if (isDemoAdmin) return true;
-      return currentUser && ADMIN_EMAILS.includes((currentUser.email || "").toLowerCase());
+    function applyPortalTheme(themeName) {
+        const allowed = ["theme-obsidian", "theme-midnight", "theme-slate"];
+        const chosen = allowed.includes(themeName) ? themeName : "theme-obsidian";
+        document.body.classList.remove(...allowed);
+        document.body.classList.add(chosen);
+        localStorage.setItem(THEME_KEY, chosen);
+        const selector = document.getElementById("theme-select");
+        if (selector) selector.value = chosen;
     }
 
-    function updateAuthUI() {
-      const signedIn = Boolean(currentUser || isDemoAdmin);
-      document.getElementById("authSignedOut").classList.toggle("hidden", signedIn);
-      document.getElementById("authSignedIn").classList.toggle("hidden", !signedIn);
-      document.getElementById("adminLocked").classList.toggle("hidden", isAdmin());
-      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin());
-
-      const label = currentUser ? currentUser.email : (isDemoAdmin ? "Demo Admin" : "Guest");
-      document.getElementById("statUser").textContent = label;
-      document.getElementById("signedInEmail").textContent = label;
-      document.getElementById("signedInRole").textContent = isAdmin() ? "admin" : "member";
+    function showPage(pageName) {
+        const valid = ["home", "minecraft", "team", "about", "settings"];
+        const target = valid.includes(pageName) ? pageName : "home";
+        document.querySelectorAll(".page-view").forEach(el => {
+            el.classList.toggle("active", el.id === `page-${target}`);
+        });
+        document.querySelectorAll(".nav button").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.page === target);
+        });
+        location.hash = target;
     }
 
-    function enableDemoAdmin() {
-      isDemoAdmin = true;
-      updateAuthUI();
+    function renderAuthUI() {
+        const username = getCurrentUser();
+        const users = loadUsers();
+        const userObj = username ? users[username] : null;
+
+        const loggedOutEl = document.getElementById("auth-logged-out");
+        const loggedInEl = document.getElementById("auth-logged-in");
+
+        if (userObj) {
+            loggedOutEl.style.display = "none";
+            loggedInEl.style.display = "block";
+            document.getElementById("welcome-username").textContent = username;
+            document.getElementById("owner-badge").style.display = userObj.role === "owner" ? "inline-block" : "none";
+            const mfa = Boolean(userObj.mfa_enabled);
+            document.getElementById("mfa-status-text").textContent = mfa ? "Enabled" : "Disabled";
+            document.getElementById("mfa-toggle-btn").textContent = mfa ? "Disable 2FA" : "Enable 2FA";
+
+            document.getElementById("settings-session-user").textContent = username;
+            document.getElementById("settings-session-role").textContent = userObj.role;
+            document.getElementById("settings-session-mfa").textContent = mfa ? "Enabled" : "Disabled";
+        } else {
+            loggedOutEl.style.display = "block";
+            loggedInEl.style.display = "none";
+            document.getElementById("settings-session-user").textContent = "Guest";
+            document.getElementById("settings-session-role").textContent = "visitor";
+            document.getElementById("settings-session-mfa").textContent = "Disabled";
+        }
     }
 
-    function publishPost() {
-      const title = document.getElementById("postTitle").value.trim();
-      const body = document.getElementById("postBody").value.trim();
-      const notice = document.getElementById("adminNotice");
-      if (!title || !body) {
-        notice.textContent = "Enter both a title and message.";
-        notice.classList.remove("hidden");
-        return;
-      }
-      const posts = getPosts();
-      posts.unshift({ id: String(Date.now()), title, body, date: new Date().toLocaleDateString() });
-      savePosts(posts);
-      document.getElementById("postTitle").value = "";
-      document.getElementById("postBody").value = "";
-      notice.textContent = "Announcement published.";
-      notice.classList.remove("hidden");
+    function gen6() {
+        return String(Math.floor(100000 + Math.random() * 900000));
     }
 
-    function deletePost(id) {
-      savePosts(getPosts().filter(p => p.id !== id));
+    function handleSignup() {
+        const username = document.getElementById("signup-user").value.trim();
+        const email = document.getElementById("signup-email").value.trim();
+        const password = document.getElementById("signup-pass").value;
+
+        if (!username || !email || !password) {
+            alert("Username, email, and password are required.");
+            return;
+        }
+        const users = loadUsers();
+        if (users[username]) {
+            alert("Username is already taken.");
+            return;
+        }
+        const role = Object.keys(users).length === 0 ? "owner" : "member";
+        users[username] = { email, password, mfa_enabled: false, role };
+        saveUsers(users);
+        setCurrentUser(username);
+        alert(`Account '${username}' created (${role}).`);
+        renderAuthUI();
     }
 
-    function clearDemoPosts() {
-      savePosts([...DEFAULT_POSTS]);
+    function handleLogin() {
+        const username = document.getElementById("login-user").value.trim();
+        const password = document.getElementById("login-pass").value;
+        const users = loadUsers();
+        const userObj = users[username];
+
+        if (!userObj || userObj.password !== password) {
+            alert("Invalid username or password.");
+            return;
+        }
+        if (userObj.mfa_enabled) {
+            const code = gen6();
+            pending2FA = { username, code };
+            document.getElementById("login-2fa-box").style.display = "block";
+            console.log("[Yextras Demo 2FA Code]", code);
+            alert(`Demo 2FA code for ${userObj.email}: ${code}`);
+            return;
+        }
+        setCurrentUser(username);
+        alert(`Welcome back, ${username}.`);
+        renderAuthUI();
     }
 
-    function toggleMaintenance() {
-      const banner = document.getElementById("maintenanceBanner");
-      const active = banner.style.display === "block";
-      banner.style.display = active ? "none" : "block";
-      localStorage.setItem("yextras_maint", active ? "0" : "1");
+    function handleVerifyLogin2FA() {
+        const code = document.getElementById("login-2fa-code").value.trim();
+        if (!pending2FA || pending2FA.code !== code) {
+            alert("Invalid 6-digit code.");
+            return;
+        }
+        setCurrentUser(pending2FA.username);
+        pending2FA = null;
+        document.getElementById("login-2fa-box").style.display = "none";
+        document.getElementById("login-2fa-code").value = "";
+        alert("2FA verified.");
+        renderAuthUI();
     }
 
-    function setAuthTab(tab) {
-      document.getElementById("tabPass").classList.toggle("active", tab === "pass");
-      document.getElementById("tabOtp").classList.toggle("active", tab === "otp");
-      document.getElementById("passFields").classList.toggle("hidden", tab !== "pass");
-      document.getElementById("otpFields").classList.toggle("hidden", tab !== "otp");
+    function handleLogout() {
+        setCurrentUser("");
+        renderAuthUI();
     }
 
-    function showAuthMsg(msg) {
-      const el = document.getElementById("authNotice");
-      el.textContent = msg;
-      el.classList.remove("hidden");
+    function handleRename() {
+        const oldName = getCurrentUser();
+        const newName = document.getElementById("rename-input").value.trim();
+        const users = loadUsers();
+        if (!oldName || !newName || users[newName]) {
+            alert("Invalid or duplicate username.");
+            return;
+        }
+        users[newName] = users[oldName];
+        delete users[oldName];
+        saveUsers(users);
+        setCurrentUser(newName);
+        document.getElementById("rename-input").value = "";
+        alert(`Renamed to ${newName}.`);
+        renderAuthUI();
     }
 
-    async function signInPassword() {
-      if (!sb) return showAuthMsg("Add SUPABASE_URL & SUPABASE_ANON_KEY at the top of the Python script to enable live sign-in.");
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showAuthMsg(error.message);
-      currentUser = data.user;
-      updateAuthUI();
-      showAuthMsg("Signed in.");
+    function handleSendEmailCode() {
+        const email = document.getElementById("email-input").value.trim();
+        if (!email) {
+            alert("Email is required.");
+            return;
+        }
+        const code = gen6();
+        pendingEmail = { email, code };
+        document.getElementById("email-verify-box").style.display = "block";
+        console.log("[Yextras Demo Email Code]", code);
+        alert(`Demo verification code for ${email}: ${code}`);
     }
 
-    async function signUpPassword() {
-      if (!sb) return showAuthMsg("Add SUPABASE_URL & SUPABASE_ANON_KEY at the top of the Python script to enable live sign-up.");
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { error } = await sb.auth.signUp({ email, password });
-      if (error) return showAuthMsg(error.message);
-      showAuthMsg("Check your email to verify your account.");
+    function handleConfirmEmail() {
+        const username = getCurrentUser();
+        const code = document.getElementById("email-code-input").value.trim();
+        if (!pendingEmail || pendingEmail.code !== code) {
+            alert("Invalid verification code.");
+            return;
+        }
+        const users = loadUsers();
+        if (users[username]) {
+            users[username].email = pendingEmail.email;
+            saveUsers(users);
+        }
+        pendingEmail = null;
+        document.getElementById("email-verify-box").style.display = "none";
+        document.getElementById("email-code-input").value = "";
+        document.getElementById("email-input").value = "";
+        alert("Email updated.");
+        renderAuthUI();
     }
 
-    async function sendEmailOtp() {
-      if (!sb) return showAuthMsg("Add SUPABASE_URL & SUPABASE_ANON_KEY to send 2FA email codes.");
-      const email = document.getElementById("authEmail").value.trim();
-      const { error } = await sb.auth.signInWithOtp({ email });
-      if (error) return showAuthMsg(error.message);
-      showAuthMsg("2FA verification code sent to your email.");
+    function handlePasswordChange() {
+        const username = getCurrentUser();
+        const currentPass = document.getElementById("old-pass-input").value;
+        const newPass = document.getElementById("new-pass-input").value;
+        const users = loadUsers();
+        if (!users[username] || users[username].password !== currentPass) {
+            alert("Current password is incorrect.");
+            return;
+        }
+        if (!newPass) {
+            alert("New password cannot be empty.");
+            return;
+        }
+        users[username].password = newPass;
+        saveUsers(users);
+        document.getElementById("old-pass-input").value = "";
+        document.getElementById("new-pass-input").value = "";
+        alert("Password updated.");
     }
 
-    async function verifyEmailOtp() {
-      if (!sb) return showAuthMsg("Add SUPABASE_URL & SUPABASE_ANON_KEY to verify codes.");
-      const email = document.getElementById("authEmail").value.trim();
-      const token = document.getElementById("authToken").value.trim();
-      const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-      if (error) return showAuthMsg(error.message);
-      currentUser = data.user;
-      updateAuthUI();
-      showAuthMsg("Verified and signed in.");
+    function handleToggleMFA() {
+        const username = getCurrentUser();
+        const users = loadUsers();
+        if (!users[username]) return;
+        users[username].mfa_enabled = !users[username].mfa_enabled;
+        saveUsers(users);
+        renderAuthUI();
     }
 
-    async function signOut() {
-      if (sb) await sb.auth.signOut();
-      currentUser = null;
-      isDemoAdmin = false;
-      updateAuthUI();
-      showAuthMsg("Signed out.");
+    function handleDeleteAccount() {
+        if (!confirm("Delete your account permanently?")) return;
+        const username = getCurrentUser();
+        const users = loadUsers();
+        delete users[username];
+        saveUsers(users);
+        setCurrentUser("");
+        renderAuthUI();
+        alert("Account deleted.");
     }
 
-    (async function init() {
-      if (!hasSupabase) {
-        document.getElementById("modeBadge").textContent = "Demo Mode";
-      } else {
-        const { data } = await sb.auth.getUser();
-        currentUser = data.user;
-      }
-      if (localStorage.getItem("yextras_maint") === "1") {
-        document.getElementById("maintenanceBanner").style.display = "block";
-      }
-      renderPosts();
-      updateAuthUI();
-    })();
-  </script>
+    // Boot
+    applyPortalTheme(localStorage.getItem(THEME_KEY) || "theme-obsidian");
+    renderAuthUI();
+    const initialHash = location.hash.replace("#", "");
+    if (initialHash) showPage(initialHash);
+</script>
 </body>
 </html>
-"""
-
-# Edit your config right here before running
-DISCORD_INVITE = "https://discord.gg/2NhnGTUt9"
-SUPABASE_URL = ""
-SUPABASE_ANON_KEY = ""
-ADMIN_EMAIL = "admin@example.com"
-
-
-def build_yextras(output_path: str = "index.html") -> Path:
-    rendered = (
-        HTML_TEMPLATE
-        .replace("__DISCORD_INVITE__", DISCORD_INVITE)
-        .replace("__SUPABASE_URL__", SUPABASE_URL)
-        .replace("__SUPABASE_ANON_KEY__", SUPABASE_ANON_KEY)
-        .replace("__ADMIN_EMAIL__", ADMIN_EMAIL.lower())
-    )
-    target = Path(output_path)
-    target.write_text(rendered, encoding="utf-8")
-    return target
-
-
-if __name__ == "__main__":
-    out = build_yextras()
-    print(f"Generated {out.resolve()} — ready to upload to Cloudflare Pages.")
