@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+INDEX_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -15,24 +17,9 @@
             --text-muted: #9aa6bd;
             --accent-line: #3b82f6;
         }
-        body.theme-obsidian {
-            --page-bg: #060608;
-            --card-bg: #0d0e12;
-            --card-border: #20232b;
-            --accent-line: #64748b;
-        }
-        body.theme-midnight {
-            --page-bg: #050b14;
-            --card-bg: #0b1626;
-            --card-border: #1a304d;
-            --accent-line: #38bdf8;
-        }
-        body.theme-slate {
-            --page-bg: #101318;
-            --card-bg: #181d25;
-            --card-border: #2b3340;
-            --accent-line: #cbd5e1;
-        }
+        body.theme-obsidian { --page-bg: #060608; --card-bg: #0d0e12; --card-border: #20232b; --accent-line: #64748b; }
+        body.theme-midnight { --page-bg: #050b14; --card-bg: #0b1626; --card-border: #1a304d; --accent-line: #38bdf8; }
+        body.theme-slate { --page-bg: #101318; --card-bg: #181d25; --card-border: #2b3340; --accent-line: #cbd5e1; }
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -100,7 +87,6 @@
             color: var(--text-main);
             font-size: 14px;
         }
-        /* STRICT BUTTON RULE: Only #000000 (white text) or #ffffff (black text) */
         .btn, button {
             display: inline-block;
             width: 100%;
@@ -158,13 +144,19 @@
             border-bottom: 1px solid var(--card-border);
         }
         .member-row:last-child { border-bottom: 0; }
-        .member-row button { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; }
+        .member-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .member-row button, .member-row select { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
     </style>
 </head>
 <body class="theme-obsidian">
 <div class="container">
     <div id="py-status" class="status-bar">Loading browser Python (PyScript) &amp; Supabase client...</div>
-
     <header class="topbar">
         <div>
             <h1 class="brand">Yextras</h1>
@@ -176,9 +168,9 @@
             <button type="button" data-page="team" py-click="nav_team">Team</button>
             <button type="button" data-page="about" py-click="nav_about">About</button>
             <button type="button" data-page="settings" py-click="nav_settings">Settings</button>
+            <button type="button" id="nav-admin-btn" data-page="admin" style="display:none;" py-click="nav_admin">Admin</button>
         </nav>
     </header>
-
     <main id="page-home" class="page-view active">
         <div class="grid-2">
             <div>
@@ -188,14 +180,12 @@
                     <a class="btn btn-white" href="https://discord.gg/2NhnGTUt9" target="_blank" rel="noopener">Official Discord</a>
                     <a class="btn btn-black" href="https://youtube.com/@UnstablePlays" target="_blank" rel="noopener">YouTube Channel</a>
                 </section>
-
                 <section class="card">
                     <h3>Featured Project: UnitySMP</h3>
                     <p class="muted">Minecraft Java Edition (v1.21.11) multiplayer server featuring Skyblock, Skygen, Bed Wars, and custom plugins.</p>
                     <button type="button" class="btn-white" py-click="nav_minecraft">View Server Details</button>
                 </section>
             </div>
-
             <div>
                 <div id="auth-logged-out">
                     <section class="card">
@@ -205,7 +195,6 @@
                         <label for="login-pass">Password</label>
                         <input id="login-pass" type="password" autocomplete="current-password" placeholder="Your password">
                         <button class="btn-white" type="button" py-click="handle_login">Log In</button>
-
                         <div id="login-otp-box" class="sub-panel" style="display:none;">
                             <p class="muted">Enter the 6-digit email OTP sent to your inbox.</p>
                             <label for="login-otp-code">6-Digit Code</label>
@@ -213,7 +202,6 @@
                             <button class="btn-black" type="button" py-click="handle_verify_otp">Verify OTP</button>
                         </div>
                     </section>
-
                     <section class="card">
                         <h3>Create Account</h3>
                         <label for="signup-user">Username</label>
@@ -225,46 +213,35 @@
                         <button class="btn-black" type="button" py-click="handle_signup">Sign Up</button>
                     </section>
                 </div>
-
                 <div id="auth-logged-in" style="display:none;">
                     <section class="card">
-                        <h3>
-                            Welcome, <span id="welcome-username"></span>
-                            <span id="owner-badge" class="badge" style="display:none;">[Owner]</span>
-                        </h3>
+                        <h3>Welcome, <span id="welcome-username"></span><span id="owner-badge" class="badge" style="display:none;">[Owner]</span></h3>
                         <p class="muted">Authenticated via Supabase.</p>
                         <button class="btn-black" type="button" py-click="handle_logout">Log Out</button>
-
                         <div class="sub-panel">
                             <h3>Account Settings</h3>
-
                             <label for="rename-input">Rename Username</label>
                             <input id="rename-input" type="text" placeholder="New username">
                             <button class="btn-white" type="button" py-click="handle_rename">Save Username</button>
-
                             <label for="email-input">Change Email</label>
                             <input id="email-input" type="email" placeholder="New email address">
                             <button class="btn-black" type="button" py-click="handle_update_email">Update Email</button>
-
                             <label for="new-pass-input">New Password</label>
                             <input id="new-pass-input" type="password" placeholder="New password">
                             <button class="btn-black" type="button" py-click="handle_update_password">Update Password</button>
-
                             <label>Two-Factor Preference Flag</label>
                             <p class="muted">Status: <strong id="mfa-status-text">Disabled</strong></p>
                             <button id="mfa-toggle-btn" class="btn-white" type="button" py-click="handle_toggle_mfa">Enable 2FA</button>
-
                             <div class="danger-note">
                                 <button class="btn-black" type="button" py-click="handle_signout_everywhere">Sign Out Everywhere</button>
                             </div>
                         </div>
-
-                        <!-- Owner-only moderation panel (enforced server-side by RLS + set_user_ban RPC) -->
                         <div id="owner-mod-panel" class="sub-panel" style="display:none;">
                             <h3>Owner Moderation (RPC Enforced)</h3>
                             <label for="ban-reason-input">Ban Reason</label>
                             <input id="ban-reason-input" type="text" placeholder="Rule violation">
                             <button class="btn-white" type="button" py-click="handle_refresh_profiles">Refresh Profiles</button>
+                            <button class="btn-black" type="button" py-click="nav_admin">Open Full Admin Panel</button>
                             <div id="profiles-list" class="sub-panel"></div>
                         </div>
                     </section>
@@ -272,21 +249,15 @@
             </div>
         </div>
     </main>
-
     <section id="page-minecraft" class="page-view">
         <div class="card">
             <h2>UnitySMP — Minecraft Server</h2>
             <p class="muted">Java Edition (v1.21.11) multiplayer server with Skyblock, Skygen, Bed Wars, and custom plugins.</p>
             <label>Connection Address</label>
             <div class="ip-box">play.unitysmp.internal</div>
-            <div class="sub-panel">
-                <h3>Included Modes &amp; Features</h3>
-                <p class="muted">Skyblock progression, Skygen economy, Bed Wars arenas, and custom server utilities.</p>
-            </div>
             <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
         </div>
     </section>
-
     <section id="page-team" class="page-view">
         <div class="card">
             <h2>Yextras Team</h2>
@@ -297,26 +268,16 @@
             <button type="button" class="btn-black" py-click="nav_home">Back to Home</button>
         </div>
     </section>
-
     <section id="page-about" class="page-view">
         <div class="card">
             <h2>About Yextras</h2>
-            <p class="muted">
-                Yextras is a gaming portal built around community hubs, creator channels, and the UnitySMP
-                Minecraft Java Edition (v1.21.11) experience.
-            </p>
-            <p class="muted">
-                Static UI hosted on GitHub Pages with PyScript shell wiring and Supabase Postgres RLS/RPC
-                for server-enforced roles and bans.
-            </p>
+            <p class="muted">Yextras is a GitHub Pages portal for UnitySMP (v1.21.11) with PyScript and Supabase RLS/RPC.</p>
             <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
         </div>
     </section>
-
     <section id="page-settings" class="page-view">
         <div class="card">
             <h2>Portal Settings</h2>
-            <p class="muted">Customize page and card surface themes while keeping buttons strictly black or white.</p>
             <label for="theme-select">Surface Theme</label>
             <select id="theme-select" py-change="handle_theme_change">
                 <option value="theme-obsidian">Obsidian Dark</option>
@@ -334,67 +295,96 @@
             <button type="button" class="btn-black" py-click="nav_home">Back to Home</button>
         </div>
     </section>
+    <section id="page-admin" class="page-view">
+        <div class="card">
+            <h2>Yextras Admin Panel</h2>
+            <p class="muted">Server-enforced management via Postgres RLS and RPC. Client UI checks are cosmetic only.</p>
+            <div class="stats-grid">
+                <div class="sub-panel">
+                    <div class="muted">Total Profiles</div>
+                    <strong id="admin-stat-total">0</strong>
+                </div>
+                <div class="sub-panel">
+                    <div class="muted">Active Users</div>
+                    <strong id="admin-stat-active">0</strong>
+                </div>
+                <div class="sub-panel">
+                    <div class="muted">Banned Users</div>
+                    <strong id="admin-stat-banned">0</strong>
+                </div>
+            </div>
+            <label for="admin-search-input">Filter Users</label>
+            <input id="admin-search-input" type="text" placeholder="Search username or role..." py-input="handle_admin_filter">
+            <label for="admin-ban-reason-input">Default Ban Reason</label>
+            <input id="admin-ban-reason-input" type="text" placeholder="Rule violation">
+            <button type="button" class="btn-white" py-click="handle_refresh_profiles">Refresh Users</button>
+            <div id="admin-users-list" class="sub-panel"></div>
+            <div class="sub-panel">
+                <h3>UnitySMP Server Broadcast Notice</h3>
+                <label for="admin-announcement-input">Portal Announcement (saved in browser preview)</label>
+                <input id="admin-announcement-input" type="text" placeholder="Maintenance window at 20:00 UTC">
+                <button type="button" class="btn-black" py-click="handle_save_announcement">Save Announcement</button>
+                <p id="admin-announcement-preview" class="muted">None set.</p>
+            </div>
+            <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
+        </div>
+    </section>
 </div>
-
 <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+    const SUPABASE_URL = "https://edmlsjtbcsixpojejrhy.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const state = { user: null, profile: null, profiles: [], pendingOtpEmail: "", lastError: "" };
+    const toPlain = (v) => JSON.parse(JSON.stringify(v ?? null));
 
-    const state = {
-        user: null,
-        profile: null,
-        profiles: [],
-        pendingOtpEmail: "",
-        lastError: ""
-    };
-
-    function toPlain(val) {
-        return JSON.parse(JSON.stringify(val ?? null));
+    function formatFetchError(err, endpoint) {
+        const msg = err?.message || String(err || "Unknown error");
+        if (msg.includes("Failed to fetch")) {
+            return `Failed to fetch (${endpoint}). Check Supabase project status, anon key, or browser shields/VPN.`;
+        }
+        return `${endpoint}: ${msg}`;
     }
 
     async function refreshSessionState() {
         state.lastError = "";
-        const { data: authData, error: authErr } = await supabase.auth.getUser();
-        if (authErr || !authData?.user) {
-            state.user = null;
-            state.profile = null;
-            state.profiles = [];
-            return;
-        }
-        state.user = authData.user;
-
-        const { data: profile, error: pErr } = await supabase
-            .from("profiles")
-            .select("id, username, role, mfa_enabled, is_banned, ban_reason")
-            .eq("id", authData.user.id)
-            .single();
-
-        if (pErr) {
-            state.lastError = pErr.message;
-            state.profile = null;
-            return;
-        }
-
-        if (profile.is_banned) {
-            await supabase.auth.signOut();
-            state.user = null;
-            state.profile = null;
-            state.lastError = `Banned: ${profile.ban_reason || "Account suspended"}`;
-            return;
-        }
-
-        state.profile = profile;
-        if (profile.role === "owner") {
-            const { data: list } = await supabase
+        try {
+            const { data: authData, error: authErr } = await supabase.auth.getUser();
+            if (authErr || !authData?.user) {
+                state.user = null; state.profile = null; state.profiles = [];
+                if (authErr) state.lastError = formatFetchError(authErr, "auth/v1/user");
+                return;
+            }
+            state.user = authData.user;
+            const { data: profile, error: pErr } = await supabase
                 .from("profiles")
-                .select("id, username, role, is_banned, ban_reason")
-                .order("username", { ascending: true });
-            state.profiles = list || [];
-        } else {
-            state.profiles = [];
+                .select("id, username, role, mfa_enabled, is_banned, ban_reason")
+                .eq("id", authData.user.id)
+                .single();
+            if (pErr) {
+                state.lastError = formatFetchError(pErr, "rest/v1/profiles");
+                state.profile = null;
+                return;
+            }
+            if (profile.is_banned) {
+                await supabase.auth.signOut();
+                state.user = null; state.profile = null;
+                state.lastError = `Banned: ${profile.ban_reason || "Account suspended"}`;
+                return;
+            }
+            state.profile = profile;
+            if (profile.role === "owner" || profile.role === "moderator") {
+                const { data: list, error: lErr } = await supabase
+                    .from("profiles")
+                    .select("id, username, role, is_banned, ban_reason")
+                    .order("username", { ascending: true });
+                state.profiles = lErr ? [] : (list || []);
+            } else {
+                state.profiles = [];
+            }
+        } catch (err) {
+            state.user = null; state.profile = null; state.profiles = [];
+            state.lastError = formatFetchError(err, "supabase");
         }
     }
 
@@ -407,107 +397,120 @@
                 lastError: state.lastError
             });
         },
-        async refresh() {
-            await refreshSessionState();
-            return this.getState();
-        },
+        async refresh() { await refreshSessionState(); return this.getState(); },
         async signUp(username, email, password) {
-            state.lastError = "";
-            const { data, error } = await supabase.auth.signUp({ email, password });
-            if (error) return { ok: false, error: error.message };
-            if (data.user && data.session) {
-                const { error: pErr } = await supabase
-                    .from("profiles")
-                    .insert({ id: data.user.id, username });
-                if (pErr) return { ok: false, error: pErr.message };
-                await refreshSessionState();
-                return { ok: true, message: "Account created and signed in." };
+            try {
+                const { data, error } = await supabase.auth.signUp({ email, password });
+                if (error) return { ok: false, error: formatFetchError(error, "auth/v1/signup") };
+                if (data.user && data.session) {
+                    const { error: pErr } = await supabase.from("profiles").insert({ id: data.user.id, username });
+                    if (pErr) return { ok: false, error: formatFetchError(pErr, "rest/v1/profiles") };
+                    await refreshSessionState();
+                    return { ok: true, message: "Account created and signed in." };
+                }
+                return { ok: true, message: "Account created. Confirm your email before logging in." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "auth/v1/signup") };
             }
-            return { ok: true, message: "Account created. Confirm your email before logging in." };
         },
         async signIn(email, password) {
-            state.lastError = "";
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) return { ok: false, error: error.message };
-            await refreshSessionState();
-            if (state.lastError) return { ok: false, error: state.lastError };
-            return { ok: true, message: "Signed in." };
-        },
-        async sendOtp(email) {
-            state.pendingOtpEmail = email;
-            const { error } = await supabase.auth.signInWithOtp({ email });
-            if (error) return { ok: false, error: error.message };
-            return { ok: true, message: "6-digit code sent." };
+            try {
+                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) return { ok: false, error: formatFetchError(error, "auth/v1/token") };
+                await refreshSessionState();
+                if (state.lastError) return { ok: false, error: state.lastError };
+                return { ok: true, message: "Signed in." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "auth/v1/token") };
+            }
         },
         async verifyOtp(token) {
-            const { error } = await supabase.auth.verifyOtp({
-                email: state.pendingOtpEmail,
-                token,
-                type: "email"
-            });
-            if (error) return { ok: false, error: error.message };
-            await refreshSessionState();
-            return { ok: true, message: "OTP verified." };
+            try {
+                const { error } = await supabase.auth.verifyOtp({ email: state.pendingOtpEmail, token, type: "email" });
+                if (error) return { ok: false, error: formatFetchError(error, "auth/v1/verify") };
+                await refreshSessionState();
+                return { ok: true, message: "OTP verified." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "auth/v1/verify") };
+            }
         },
         async signOut() {
-            await supabase.auth.signOut();
+            try { await supabase.auth.signOut(); } catch (_) {}
             await refreshSessionState();
             return { ok: true, message: "Signed out." };
         },
         async rename(newUsername) {
             if (!state.user) return { ok: false, error: "Not signed in." };
-            const { error } = await supabase
-                .from("profiles")
-                .update({ username: newUsername })
-                .eq("id", state.user.id);
-            if (error) return { ok: false, error: error.message };
-            await refreshSessionState();
-            return { ok: true, message: "Username updated." };
+            try {
+                const { error } = await supabase.from("profiles").update({ username: newUsername }).eq("id", state.user.id);
+                if (error) return { ok: false, error: formatFetchError(error, "rest/v1/profiles") };
+                await refreshSessionState();
+                return { ok: true, message: "Username updated." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "rest/v1/profiles") };
+            }
         },
         async updateEmail(email) {
-            const { error } = await supabase.auth.updateUser({ email });
-            if (error) return { ok: false, error: error.message };
-            return { ok: true, message: "Email update requested. Confirm via inbox." };
+            try {
+                const { error } = await supabase.auth.updateUser({ email });
+                return error ? { ok: false, error: formatFetchError(error, "auth/v1/user") } : { ok: true, message: "Confirm via inbox." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "auth/v1/user") };
+            }
         },
         async updatePassword(password) {
-            const { error } = await supabase.auth.updateUser({ password });
-            if (error) return { ok: false, error: error.message };
-            return { ok: true, message: "Password updated." };
+            try {
+                const { error } = await supabase.auth.updateUser({ password });
+                return error ? { ok: false, error: formatFetchError(error, "auth/v1/user") } : { ok: true, message: "Password updated." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "auth/v1/user") };
+            }
         },
         async toggleMfa() {
             if (!state.user || !state.profile) return { ok: false, error: "Not signed in." };
-            const nextVal = !Boolean(state.profile.mfa_enabled);
-            const { error } = await supabase
-                .from("profiles")
-                .update({ mfa_enabled: nextVal })
-                .eq("id", state.user.id);
-            if (error) return { ok: false, error: error.message };
-            await refreshSessionState();
-            return { ok: true, message: `2FA flag ${nextVal ? "enabled" : "disabled"}.` };
+            try {
+                const nextVal = !Boolean(state.profile.mfa_enabled);
+                const { error } = await supabase.from("profiles").update({ mfa_enabled: nextVal }).eq("id", state.user.id);
+                if (error) return { ok: false, error: formatFetchError(error, "rest/v1/profiles") };
+                await refreshSessionState();
+                return { ok: true, message: `2FA flag ${nextVal ? "enabled" : "disabled"}.` };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "rest/v1/profiles") };
+            }
         },
         async setBan(targetUserId, banned, reason) {
-            const { error } = await supabase.rpc("set_user_ban", {
-                target_user_id: targetUserId,
-                banned,
-                reason
-            });
-            if (error) return { ok: false, error: error.message };
-            await refreshSessionState();
-            return { ok: true, message: banned ? "User banned." : "User unbanned." };
+            try {
+                const { error } = await supabase.rpc("set_user_ban", { target_user_id: targetUserId, banned, reason });
+                if (error) return { ok: false, error: formatFetchError(error, "rpc/set_user_ban") };
+                await refreshSessionState();
+                return { ok: true, message: banned ? "User banned." : "User unbanned." };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "rpc/set_user_ban") };
+            }
+        },
+        async setRole(targetUserId, role) {
+            try {
+                const { error } = await supabase.from("profiles").update({ role }).eq("id", targetUserId);
+                if (error) return { ok: false, error: formatFetchError(error, "rest/v1/profiles") };
+                await refreshSessionState();
+                return { ok: true, message: `Role updated to ${role}.` };
+            } catch (err) {
+                return { ok: false, error: formatFetchError(err, "rest/v1/profiles") };
+            }
         }
     };
-
     window.dispatchEvent(new Event("yextras-bridge-ready"));
 </script>
-
 <script type="py">
 import asyncio
 from pyscript import document, window
 from pyodide.ffi import create_proxy
 
 THEME_KEY = "yextras_portal_theme"
+ANNOUNCEMENT_KEY = "yextras_admin_announcement"
 ALLOWED_THEMES = ("theme-obsidian", "theme-midnight", "theme-slate")
-PAGES = ("home", "minecraft", "team", "about", "settings")
+PAGES = ("home", "minecraft", "team", "about", "settings", "admin")
+latest_snap = {"profile": None, "profiles": []}
 
 
 def apply_theme(theme_name: str) -> None:
@@ -522,32 +525,118 @@ def apply_theme(theme_name: str) -> None:
 
 
 def show_page(page_name: str) -> None:
+    role = (latest_snap.get("profile") or {}).get("role")
+    if page_name == "admin" and role not in ("owner", "moderator"):
+        page_name = "home"
     target = page_name if page_name in PAGES else "home"
     for p in PAGES:
         view = document.getElementById(f"page-{p}")
         if view:
             view.classList.add("active") if p == target else view.classList.remove("active")
     for btn in document.querySelectorAll(".nav button"):
-        if btn.getAttribute("data-page") == target:
-            btn.classList.add("active")
-        else:
-            btn.classList.remove("active")
+        btn.classList.add("active") if btn.getAttribute("data-page") == target else btn.classList.remove("active")
     window.location.hash = target
 
 
-def _on_ban_click(target_id: str, banned: bool):
+def _on_ban_click(target_id: str, banned: bool, reason_input_id: str):
     def _handler(event=None):
-        reason = (document.getElementById("ban-reason-input").value or "").strip()
+        reason = (document.getElementById(reason_input_id).value or "").strip()
         asyncio.ensure_future(_set_ban(target_id, banned, reason))
     return create_proxy(_handler)
 
 
+def _on_role_change(target_id: str, select_el):
+    def _handler(event=None):
+        new_role = select_el.value
+        asyncio.ensure_future(_set_role(target_id, new_role))
+    return create_proxy(_handler)
+
+
+def render_admin_panel(snap: dict) -> None:
+    profile = snap.get("profile") or {}
+    role = profile.get("role")
+    profiles = snap.get("profiles") or []
+    query = (document.getElementById("admin-search-input").value or "").strip().lower()
+
+    total = len(profiles)
+    banned_count = sum(1 for r in profiles if r.get("is_banned"))
+    active_count = total - banned_count
+
+    document.getElementById("admin-stat-total").textContent = str(total)
+    document.getElementById("admin-stat-active").textContent = str(active_count)
+    document.getElementById("admin-stat-banned").textContent = str(banned_count)
+
+    announcement = window.localStorage.getItem(ANNOUNCEMENT_KEY) or ""
+    document.getElementById("admin-announcement-preview").textContent = announcement or "None set."
+
+    container = document.getElementById("admin-users-list")
+    container.innerHTML = ""
+
+    filtered = [
+        r for r in profiles
+        if not query
+        or query in (r.get("username") or "").lower()
+        or query in (r.get("role") or "").lower()
+    ]
+
+    if not filtered:
+        empty = document.createElement("p")
+        empty.className = "muted"
+        empty.textContent = "No matching users."
+        container.appendChild(empty)
+        return
+
+    for row in filtered:
+        uid = row.get("id")
+        uname = row.get("username") or "user"
+        rname = row.get("role") or "member"
+        banned = bool(row.get("is_banned"))
+        reason = row.get("ban_reason") or ""
+
+        item = document.createElement("div")
+        item.className = "member-row"
+
+        info = document.createElement("span")
+        status_txt = f"BANNED ({reason})" if banned else "Active"
+        info.textContent = f"{uname} [{rname}] — {status_txt}"
+        item.appendChild(info)
+
+        if uid != profile.get("id"):
+            actions = document.createElement("div")
+            actions.className = "member-actions"
+
+            if role == "owner":
+                role_sel = document.createElement("select")
+                for opt_role in ("member", "moderator", "owner"):
+                    opt = document.createElement("option")
+                    opt.value = opt_role
+                    opt.textContent = opt_role
+                    if opt_role == rname:
+                        opt.selected = True
+                    role_sel.appendChild(opt)
+                role_sel.addEventListener("change", _on_role_change(uid, role_sel))
+                actions.appendChild(role_sel)
+
+            ban_btn = document.createElement("button")
+            ban_btn.type = "button"
+            ban_btn.className = "btn-white" if banned else "btn-black"
+            ban_btn.textContent = "Unban" if banned else "Ban"
+            ban_btn.addEventListener("click", _on_ban_click(uid, not banned, "admin-ban-reason-input"))
+            actions.appendChild(ban_btn)
+            item.appendChild(actions)
+
+        container.appendChild(item)
+
+
 def render_ui(snap: dict) -> None:
+    global latest_snap
+    latest_snap = snap
     profile = snap.get("profile")
     logged_out = document.getElementById("auth-logged-out")
     logged_in = document.getElementById("auth-logged-in")
     mod_panel = document.getElementById("owner-mod-panel")
     profiles_list = document.getElementById("profiles-list")
+    nav_admin_btn = document.getElementById("nav-admin-btn")
 
     if profile:
         logged_out.style.display = "none"
@@ -564,85 +653,77 @@ def render_ui(snap: dict) -> None:
         document.getElementById("settings-session-role").textContent = role
         document.getElementById("settings-session-mfa").textContent = "Enabled" if mfa else "Disabled"
 
-        if role == "owner":
+        is_staff = role in ("owner", "moderator")
+        nav_admin_btn.style.display = "inline-block" if is_staff else "none"
+
+        if is_staff:
             mod_panel.style.display = "block"
             profiles_list.innerHTML = ""
             for row in snap.get("profiles") or []:
-                uid = row.get("id")
-                uname = row.get("username")
-                rname = row.get("role")
-                banned = bool(row.get("is_banned"))
+                uid, uname, rname, banned = row.get("id"), row.get("username"), row.get("role"), bool(row.get("is_banned"))
                 if uid == profile.get("id"):
                     continue
-
                 item = document.createElement("div")
                 item.className = "member-row"
-
                 info = document.createElement("span")
                 info.textContent = f"{uname} ({rname}) — {'BANNED' if banned else 'Active'}"
-
                 btn = document.createElement("button")
                 btn.type = "button"
                 btn.className = "btn-white" if banned else "btn-black"
                 btn.textContent = "Unban" if banned else "Ban"
-                btn.addEventListener("click", _on_ban_click(uid, not banned))
-
+                btn.addEventListener("click", _on_ban_click(uid, not banned, "ban-reason-input"))
                 item.appendChild(info)
                 item.appendChild(btn)
                 profiles_list.appendChild(item)
+            render_admin_panel(snap)
         else:
             mod_panel.style.display = "none"
+            if (window.location.hash or "").lstrip("#") == "admin":
+                show_page("home")
     else:
         logged_out.style.display = "block"
         logged_in.style.display = "none"
         mod_panel.style.display = "none"
+        nav_admin_btn.style.display = "none"
         document.getElementById("settings-session-user").textContent = "Guest"
         document.getElementById("settings-session-role").textContent = "visitor"
         document.getElementById("settings-session-mfa").textContent = "Disabled"
+        if (window.location.hash or "").lstrip("#") == "admin":
+            show_page("home")
 
 
 async def _sync_and_render():
     bridge = getattr(window, "yextrasBridge", None)
-    if not bridge:
-        return
-    snap = (await bridge.refresh()).to_py()
-    render_ui(snap)
+    if bridge:
+        render_ui((await bridge.refresh()).to_py())
 
 
 async def _signup():
-    username = (document.getElementById("signup-user").value or "").strip()
-    email = (document.getElementById("signup-email").value or "").strip()
-    password = document.getElementById("signup-pass").value or ""
-    if not username or not email or not password:
-        window.alert("Username, email, and password are required.")
-        return
-    res = (await window.yextrasBridge.signUp(username, email, password)).to_py()
-    if not res.get("ok"):
-        window.alert(res.get("error", "Signup failed."))
-        return
-    window.alert(res.get("message", "Done."))
+    u = (document.getElementById("signup-user").value or "").strip()
+    e = (document.getElementById("signup-email").value or "").strip()
+    p = document.getElementById("signup-pass").value or ""
+    if not u or not e or not p:
+        return window.alert("All fields required.")
+    res = (await window.yextrasBridge.signUp(u, e, p)).to_py()
+    window.alert(res.get("message") or res.get("error") or "Done.")
     render_ui(window.yextrasBridge.getState().to_py())
 
 
 async def _login():
-    email = (document.getElementById("login-email").value or "").strip()
-    password = document.getElementById("login-pass").value or ""
-    if not email or not password:
-        window.alert("Email and password are required.")
-        return
-    res = (await window.yextrasBridge.signIn(email, password)).to_py()
+    e = (document.getElementById("login-email").value or "").strip()
+    p = document.getElementById("login-pass").value or ""
+    if not e or not p:
+        return window.alert("Email and password required.")
+    res = (await window.yextrasBridge.signIn(e, p)).to_py()
     if not res.get("ok"):
-        window.alert(res.get("error", "Login failed."))
-        return
+        return window.alert(res.get("error", "Login failed."))
     render_ui(window.yextrasBridge.getState().to_py())
 
 
 async def _verify_otp():
-    token = (document.getElementById("login-otp-code").value or "").strip()
-    res = (await window.yextrasBridge.verifyOtp(token)).to_py()
+    res = (await window.yextrasBridge.verifyOtp((document.getElementById("login-otp-code").value or "").strip())).to_py()
     if not res.get("ok"):
-        window.alert(res.get("error", "OTP failed."))
-        return
+        return window.alert(res.get("error", "OTP failed."))
     document.getElementById("login-otp-box").style.display = "none"
     render_ui(window.yextrasBridge.getState().to_py())
 
@@ -653,33 +734,25 @@ async def _logout():
 
 
 async def _rename():
-    new_name = (document.getElementById("rename-input").value or "").strip()
-    res = (await window.yextrasBridge.rename(new_name)).to_py()
-    if not res.get("ok"):
-        window.alert(res.get("error", "Rename failed."))
-        return
-    document.getElementById("rename-input").value = ""
-    window.alert(res.get("message", "Updated."))
+    res = (await window.yextrasBridge.rename((document.getElementById("rename-input").value or "").strip())).to_py()
+    window.alert(res.get("message") or res.get("error") or "Done.")
     render_ui(window.yextrasBridge.getState().to_py())
 
 
 async def _update_email():
-    email = (document.getElementById("email-input").value or "").strip()
-    res = (await window.yextrasBridge.updateEmail(email)).to_py()
+    res = (await window.yextrasBridge.updateEmail((document.getElementById("email-input").value or "").strip())).to_py()
     window.alert(res.get("message") or res.get("error") or "Done.")
 
 
 async def _update_password():
-    password = document.getElementById("new-pass-input").value or ""
-    res = (await window.yextrasBridge.updatePassword(password)).to_py()
+    res = (await window.yextrasBridge.updatePassword(document.getElementById("new-pass-input").value or "")).to_py()
     window.alert(res.get("message") or res.get("error") or "Done.")
 
 
 async def _toggle_mfa():
     res = (await window.yextrasBridge.toggleMfa()).to_py()
     if not res.get("ok"):
-        window.alert(res.get("error", "Toggle failed."))
-        return
+        return window.alert(res.get("error", "Toggle failed."))
     render_ui(window.yextrasBridge.getState().to_py())
 
 
@@ -691,10 +764,13 @@ async def _signout_everywhere():
 
 async def _set_ban(target_id: str, banned: bool, reason: str):
     res = (await window.yextrasBridge.setBan(target_id, banned, reason)).to_py()
-    if not res.get("ok"):
-        window.alert(res.get("error", "Moderation failed."))
-        return
-    window.alert(res.get("message", "Updated."))
+    window.alert(res.get("message") or res.get("error") or "Done.")
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _set_role(target_id: str, role: str):
+    res = (await window.yextrasBridge.setRole(target_id, role)).to_py()
+    window.alert(res.get("message") or res.get("error") or "Done.")
     render_ui(window.yextrasBridge.getState().to_py())
 
 
@@ -703,12 +779,24 @@ def nav_minecraft(event=None): show_page("minecraft")
 def nav_team(event=None): show_page("team")
 def nav_about(event=None): show_page("about")
 def nav_settings(event=None): show_page("settings")
+def nav_admin(event=None): show_page("admin")
 
 
 def handle_theme_change(event=None):
     select = document.getElementById("theme-select")
     if select:
         apply_theme(select.value)
+
+
+def handle_admin_filter(event=None):
+    render_admin_panel(latest_snap)
+
+
+def handle_save_announcement(event=None):
+    text = (document.getElementById("admin-announcement-input").value or "").strip()
+    window.localStorage.setItem(ANNOUNCEMENT_KEY, text)
+    render_admin_panel(latest_snap)
+    window.alert("Announcement saved locally.")
 
 
 def handle_signup(event=None): asyncio.ensure_future(_signup())
@@ -721,18 +809,14 @@ def handle_update_password(event=None): asyncio.ensure_future(_update_password()
 def handle_toggle_mfa(event=None): asyncio.ensure_future(_toggle_mfa())
 def handle_signout_everywhere(event=None): asyncio.ensure_future(_signout_everywhere())
 def handle_refresh_profiles(event=None): asyncio.ensure_future(_sync_and_render())
-
-
-def _on_bridge_ready(event=None):
-    asyncio.ensure_future(_sync_and_render())
+def _on_bridge_ready(event=None): asyncio.ensure_future(_sync_and_render())
 
 
 window.addEventListener("yextras-bridge-ready", create_proxy(_on_bridge_ready))
 apply_theme(window.localStorage.getItem(THEME_KEY) or "theme-obsidian")
 initial_hash = (window.location.hash or "").lstrip("#")
-if initial_hash in PAGES:
+if initial_hash in PAGES and initial_hash != "admin":
     show_page(initial_hash)
-
 asyncio.ensure_future(_sync_and_render())
 status = document.getElementById("py-status")
 if status:
@@ -740,3 +824,8 @@ if status:
 </script>
 </body>
 </html>
+"""
+
+if __name__ == "__main__":
+    Path("index.html").write_text(INDEX_HTML, encoding="utf-8")
+    print("Wrote index.html")
