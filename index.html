@@ -1,831 +1,584 @@
-from pathlib import Path
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-INDEX_HTML = """<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yextras — Multiplayer Portal (PyScript + Supabase)</title>
-    <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
-    <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
-    <style>
-        :root {
-            --page-bg: #07090f;
-            --card-bg: #0e1320;
-            --card-border: #1e273d;
-            --text-main: #f4f7fb;
-            --text-muted: #9aa6bd;
-            --accent-line: #3b82f6;
-        }
-        body.theme-obsidian { --page-bg: #060608; --card-bg: #0d0e12; --card-border: #20232b; --accent-line: #64748b; }
-        body.theme-midnight { --page-bg: #050b14; --card-bg: #0b1626; --card-border: #1a304d; --accent-line: #38bdf8; }
-        body.theme-slate { --page-bg: #101318; --card-bg: #181d25; --card-border: #2b3340; --accent-line: #cbd5e1; }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 28px 18px;
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--page-bg);
-            color: var(--text-main);
-            min-height: 100vh;
-        }
-        .container { max-width: 1080px; margin: 0 auto; }
-        .topbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding: 20px 24px;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 14px;
-            margin-bottom: 22px;
-        }
-        .brand { font-size: 24px; font-weight: 800; letter-spacing: 0.4px; margin: 0; }
-        .tagline { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
-        .nav { display: flex; flex-wrap: wrap; gap: 10px; }
-        .nav button {
-            width: auto;
-            margin-top: 0;
-            font-size: 13px;
-            font-weight: 700;
-            padding: 9px 14px;
-            border-radius: 8px;
-            background: #000000;
-            color: #ffffff;
-            border: 1px solid #2c3548;
-            cursor: pointer;
-        }
-        .nav button.active { background: #ffffff; color: #000000; border-color: #ffffff; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-top: 3px solid var(--accent-line);
-            border-radius: 14px;
-            padding: 22px;
-            margin-bottom: 20px;
-        }
-        .card h2, .card h3 { margin: 0 0 10px; }
-        .muted { color: var(--text-muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
-        label {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-            margin: 12px 0 6px;
-        }
-        input, select {
-            width: 100%;
-            padding: 11px 13px;
-            border-radius: 8px;
-            border: 1px solid var(--card-border);
-            background: var(--page-bg);
-            color: var(--text-main);
-            font-size: 14px;
-        }
-        .btn, button {
-            display: inline-block;
-            width: 100%;
-            padding: 11px 16px;
-            margin-top: 10px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            text-align: center;
-            text-decoration: none;
-            cursor: pointer;
-            border: 1px solid #ffffff;
-        }
-        .btn-black, button.btn-black { background: #000000; color: #ffffff; border-color: #ffffff; }
-        .btn-white, button.btn-white { background: #ffffff; color: #000000; border-color: #000000; }
-        .badge {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-            background: #ffffff;
-            color: #000000;
-            margin-left: 8px;
-            vertical-align: middle;
-        }
-        .sub-panel {
-            margin-top: 12px;
-            padding: 14px;
-            border-radius: 10px;
-            border: 1px solid var(--card-border);
-            background: var(--page-bg);
-        }
-        .ip-box {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            background: #000000;
-            color: #ffffff;
-            border: 1px solid #ffffff;
-            padding: 12px 14px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 700;
-        }
-        .danger-note { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border); }
-        .page-view { display: none; }
-        .page-view.active { display: block; }
-        .status-bar { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
-        .member-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 0;
-            border-bottom: 1px solid var(--card-border);
-        }
-        .member-row:last-child { border-bottom: 0; }
-        .member-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .member-row button, .member-row select { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-    </style>
-</head>
-<body class="theme-obsidian">
-<div class="container">
-    <div id="py-status" class="status-bar">Loading browser Python (PyScript) &amp; Supabase client...</div>
-    <header class="topbar">
-        <div>
-            <h1 class="brand">Yextras</h1>
-            <p class="tagline">Multiplayer Portal &amp; Community Hub</p>
-        </div>
-        <nav class="nav" aria-label="Primary Navigation">
-            <button type="button" data-page="home" class="active" py-click="nav_home">Home</button>
-            <button type="button" data-page="minecraft" py-click="nav_minecraft">Minecraft Server</button>
-            <button type="button" data-page="team" py-click="nav_team">Team</button>
-            <button type="button" data-page="about" py-click="nav_about">About</button>
-            <button type="button" data-page="settings" py-click="nav_settings">Settings</button>
-            <button type="button" id="nav-admin-btn" data-page="admin" style="display:none;" py-click="nav_admin">Admin</button>
-        </nav>
-    </header>
-    <main id="page-home" class="page-view active">
-        <div class="grid-2">
-            <div>
-                <section class="card">
-                    <h2>Community &amp; Socials</h2>
-                    <p class="muted">Jump into official announcements, voice chats, and video uploads.</p>
-                    <a class="btn btn-white" href="https://discord.gg/2NhnGTUt9" target="_blank" rel="noopener">Official Discord</a>
-                    <a class="btn btn-black" href="https://youtube.com/@UnstablePlays" target="_blank" rel="noopener">YouTube Channel</a>
-                </section>
-                <section class="card">
-                    <h3>Featured Project: UnitySMP</h3>
-                    <p class="muted">Minecraft Java Edition (v1.21.11) multiplayer server featuring Skyblock, Skygen, Bed Wars, and custom plugins.</p>
-                    <button type="button" class="btn-white" py-click="nav_minecraft">View Server Details</button>
-                </section>
-            </div>
-            <div>
-                <div id="auth-logged-out">
-                    <section class="card">
-                        <h3>Log In</h3>
-                        <label for="login-email">Email</label>
-                        <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com">
-                        <label for="login-pass">Password</label>
-                        <input id="login-pass" type="password" autocomplete="current-password" placeholder="Your password">
-                        <button class="btn-white" type="button" py-click="handle_login">Log In</button>
-                        <div id="login-otp-box" class="sub-panel" style="display:none;">
-                            <p class="muted">Enter the 6-digit email OTP sent to your inbox.</p>
-                            <label for="login-otp-code">6-Digit Code</label>
-                            <input id="login-otp-code" type="text" maxlength="6" placeholder="123456">
-                            <button class="btn-black" type="button" py-click="handle_verify_otp">Verify OTP</button>
-                        </div>
-                    </section>
-                    <section class="card">
-                        <h3>Create Account</h3>
-                        <label for="signup-user">Username</label>
-                        <input id="signup-user" type="text" autocomplete="username" placeholder="Choose username">
-                        <label for="signup-email">Email</label>
-                        <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com">
-                        <label for="signup-pass">Password</label>
-                        <input id="signup-pass" type="password" autocomplete="new-password" placeholder="Create password">
-                        <button class="btn-black" type="button" py-click="handle_signup">Sign Up</button>
-                    </section>
-                </div>
-                <div id="auth-logged-in" style="display:none;">
-                    <section class="card">
-                        <h3>Welcome, <span id="welcome-username"></span><span id="owner-badge" class="badge" style="display:none;">[Owner]</span></h3>
-                        <p class="muted">Authenticated via Supabase.</p>
-                        <button class="btn-black" type="button" py-click="handle_logout">Log Out</button>
-                        <div class="sub-panel">
-                            <h3>Account Settings</h3>
-                            <label for="rename-input">Rename Username</label>
-                            <input id="rename-input" type="text" placeholder="New username">
-                            <button class="btn-white" type="button" py-click="handle_rename">Save Username</button>
-                            <label for="email-input">Change Email</label>
-                            <input id="email-input" type="email" placeholder="New email address">
-                            <button class="btn-black" type="button" py-click="handle_update_email">Update Email</button>
-                            <label for="new-pass-input">New Password</label>
-                            <input id="new-pass-input" type="password" placeholder="New password">
-                            <button class="btn-black" type="button" py-click="handle_update_password">Update Password</button>
-                            <label>Two-Factor Preference Flag</label>
-                            <p class="muted">Status: <strong id="mfa-status-text">Disabled</strong></p>
-                            <button id="mfa-toggle-btn" class="btn-white" type="button" py-click="handle_toggle_mfa">Enable 2FA</button>
-                            <div class="danger-note">
-                                <button class="btn-black" type="button" py-click="handle_signout_everywhere">Sign Out Everywhere</button>
-                            </div>
-                        </div>
-                        <div id="owner-mod-panel" class="sub-panel" style="display:none;">
-                            <h3>Owner Moderation (RPC Enforced)</h3>
-                            <label for="ban-reason-input">Ban Reason</label>
-                            <input id="ban-reason-input" type="text" placeholder="Rule violation">
-                            <button class="btn-white" type="button" py-click="handle_refresh_profiles">Refresh Profiles</button>
-                            <button class="btn-black" type="button" py-click="nav_admin">Open Full Admin Panel</button>
-                            <div id="profiles-list" class="sub-panel"></div>
-                        </div>
-                    </section>
-                </div>
-            </div>
-        </div>
-    </main>
-    <section id="page-minecraft" class="page-view">
-        <div class="card">
-            <h2>UnitySMP — Minecraft Server</h2>
-            <p class="muted">Java Edition (v1.21.11) multiplayer server with Skyblock, Skygen, Bed Wars, and custom plugins.</p>
-            <label>Connection Address</label>
-            <div class="ip-box">play.unitysmp.internal</div>
-            <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
-        </div>
-    </section>
-    <section id="page-team" class="page-view">
-        <div class="card">
-            <h2>Yextras Team</h2>
-            <div class="sub-panel">
-                <h3>Mohamed (Glitch King / GK)</h3>
-                <p class="muted">Sole Creator, Owner &amp; Lead Administrator</p>
-            </div>
-            <button type="button" class="btn-black" py-click="nav_home">Back to Home</button>
-        </div>
-    </section>
-    <section id="page-about" class="page-view">
-        <div class="card">
-            <h2>About Yextras</h2>
-            <p class="muted">Yextras is a GitHub Pages portal for UnitySMP (v1.21.11) with PyScript and Supabase RLS/RPC.</p>
-            <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
-        </div>
-    </section>
-    <section id="page-settings" class="page-view">
-        <div class="card">
-            <h2>Portal Settings</h2>
-            <label for="theme-select">Surface Theme</label>
-            <select id="theme-select" py-change="handle_theme_change">
-                <option value="theme-obsidian">Obsidian Dark</option>
-                <option value="theme-midnight">Midnight Blue</option>
-                <option value="theme-slate">Slate Carbon</option>
-            </select>
-            <div class="sub-panel">
-                <h3>Security Status</h3>
-                <p class="muted">
-                    Session: <strong id="settings-session-user">Guest</strong><br>
-                    Role: <strong id="settings-session-role">visitor</strong><br>
-                    2FA Flag: <strong id="settings-session-mfa">Disabled</strong>
-                </p>
-            </div>
-            <button type="button" class="btn-black" py-click="nav_home">Back to Home</button>
-        </div>
-    </section>
-    <section id="page-admin" class="page-view">
-        <div class="card">
-            <h2>Yextras Admin Panel</h2>
-            <p class="muted">Server-enforced management via Postgres RLS and RPC. Client UI checks are cosmetic only.</p>
-            <div class="stats-grid">
-                <div class="sub-panel">
-                    <div class="muted">Total Profiles</div>
-                    <strong id="admin-stat-total">0</strong>
-                </div>
-                <div class="sub-panel">
-                    <div class="muted">Active Users</div>
-                    <strong id="admin-stat-active">0</strong>
-                </div>
-                <div class="sub-panel">
-                    <div class="muted">Banned Users</div>
-                    <strong id="admin-stat-banned">0</strong>
-                </div>
-            </div>
-            <label for="admin-search-input">Filter Users</label>
-            <input id="admin-search-input" type="text" placeholder="Search username or role..." py-input="handle_admin_filter">
-            <label for="admin-ban-reason-input">Default Ban Reason</label>
-            <input id="admin-ban-reason-input" type="text" placeholder="Rule violation">
-            <button type="button" class="btn-white" py-click="handle_refresh_profiles">Refresh Users</button>
-            <div id="admin-users-list" class="sub-panel"></div>
-            <div class="sub-panel">
-                <h3>UnitySMP Server Broadcast Notice</h3>
-                <label for="admin-announcement-input">Portal Announcement (saved in browser preview)</label>
-                <input id="admin-announcement-input" type="text" placeholder="Maintenance window at 20:00 UTC">
-                <button type="button" class="btn-black" py-click="handle_save_announcement">Save Announcement</button>
-                <p id="admin-announcement-preview" class="muted">None set.</p>
-            </div>
-            <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
-        </div>
-    </section>
-</div>
-<script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-    const SUPABASE_URL = "https://edmlsjtbcsixpojejrhy.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const state = { user: null, profile: null, profiles: [], pendingOtpEmail: "", lastError: "" };
-    const toPlain = (v) => JSON.parse(JSON.stringify(v ?? null));
+const SUPABASE_URL = "https://edmlsjtbcsixpojejrhy.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-    function formatFetchError(err, endpoint) {
-        const msg = err?.message || String(err || "Unknown error");
-        if (msg.includes("Failed to fetch")) {
-            return `Failed to fetch (${endpoint}). Check Supabase project status, anon key, or browser shields/VPN.`;
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+const STYLES = `
+  :root {
+    --bg: #050608;
+    --panel: #0c0e13;
+    --panel-2: #11151d;
+    --border: #1f2530;
+    --text: #f3f6fb;
+    --muted: #9aa6b8;
+    --accent: #2563eb;
+    --accent-hover: #3b82f6;
+    --danger: #dc2626;
+    --danger-hover: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .yx-shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    display: grid;
+    gap: 18px;
+  }
+  .yx-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .yx-brand h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+  .yx-brand p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .yx-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .yx-badge {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 12px;
+  }
+  .yx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .yx-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: grid;
+    gap: 12px;
+  }
+  .yx-card h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .yx-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .yx-field {
+    display: grid;
+    gap: 6px;
+  }
+  .yx-field label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .yx-input, .yx-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .yx-input:focus, .yx-select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .yx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .yx-btn {
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .yx-btn:hover { border-color: #3a4558; }
+  .yx-btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .yx-btn-primary:hover { background: var(--accent-hover); }
+  .yx-btn-danger {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #ffffff;
+  }
+  .yx-btn-danger:hover { background: var(--danger-hover); }
+  .yx-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table.yx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.yx-table th, table.yx-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+  table.yx-table th {
+    background: var(--panel-2);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .yx-log {
+    margin: 0;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #040507;
+    color: #cfe0ff;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow: auto;
+    max-height: 300px;
+  }
+  .yx-hidden { display: none !important; }
+`;
+
+function injectStyles() {
+  if (document.getElementById("yextras-portal-styles")) return;
+  const style = document.createElement("style");
+  style.id = "yextras-portal-styles";
+  style.textContent = STYLES;
+  document.head.appendChild(style);
+}
+
+function formatError(err, stage) {
+  const message = err?.message || String(err);
+  const isFetch = message.toLowerCase().includes("failed to fetch");
+  return {
+    ok: false,
+    stage,
+    error: message,
+    ...(isFetch
+      ? {
+          hint: "Browser fetch failed. Check: (1) valid Publishable/anon key in SUPABASE_ANON_KEY, (2) project edmlsjtbcsixpojejrhy is active/not paused, (3) Site URL & Redirect URLs in Supabase Auth, (4) Shields/ad-blockers/VPN/DNS for *.supabase.co."
         }
-        return `${endpoint}: ${msg}`;
+      : {})
+  };
+}
+
+function renderShell() {
+  injectStyles();
+  const root = document.getElementById("app") || document.body;
+  root.innerHTML = `
+    <div class="yx-shell">
+      <header class="yx-header">
+        <div class="yx-brand">
+          <h1>Yextras Portal</h1>
+          <p id="yx-status-text">Initializing connection...</p>
+        </div>
+        <div class="yx-badges">
+          <span class="yx-badge" id="yx-role-badge">Role: guest</span>
+          <span class="yx-badge" id="yx-mfa-badge">MFA: unknown</span>
+          <span class="yx-badge" id="yx-ban-badge">Status: clean</span>
+        </div>
+      </header>
+
+      <div class="yx-grid">
+        <section class="yx-card" id="yx-auth-card">
+          <h2>Account Auth</h2>
+          <p class="yx-sub">Sign up or sign in to load your <code>profiles</code> record and unlock staff controls.</p>
+          <div class="yx-field">
+            <label for="yx-email">Email</label>
+            <input class="yx-input" id="yx-email" type="email" autocomplete="email" placeholder="player@example.com">
+          </div>
+          <div class="yx-field">
+            <label for="yx-password">Password</label>
+            <input class="yx-input" id="yx-password" type="password" autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div class="yx-field">
+            <label for="yx-username">Minecraft Username (signup)</label>
+            <input class="yx-input" id="yx-username" type="text" placeholder="UnstablePlays">
+          </div>
+          <div class="yx-actions">
+            <button class="yx-btn yx-btn-primary" id="yx-signup-btn" type="button">Sign Up</button>
+            <button class="yx-btn" id="yx-signin-btn" type="button">Sign In</button>
+            <button class="yx-btn" id="yx-signout-btn" type="button">Sign Out</button>
+            <button class="yx-btn" id="yx-refresh-btn" type="button">Refresh</button>
+          </div>
+        </section>
+
+        <section class="yx-card" id="yx-profile-card">
+          <h2>Current Profile</h2>
+          <p class="yx-sub" id="yx-profile-summary">No active session.</p>
+          <div class="yx-field">
+            <label for="yx-display-username">Update Username</label>
+            <input class="yx-input" id="yx-display-username" type="text" placeholder="New username">
+          </div>
+          <div class="yx-actions">
+            <button class="yx-btn yx-btn-primary" id="yx-save-profile-btn" type="button">Save Profile</button>
+            <button class="yx-btn" id="yx-ping-btn" type="button">Test Auth Endpoint</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="yx-card yx-hidden" id="admin">
+        <h2>Admin Moderation (#admin)</h2>
+        <p class="yx-sub">Calls <code>set_user_ban(target_user_id, banned, reason)</code> via RPC with your authenticated session.</p>
+        <div class="yx-grid">
+          <div class="yx-field">
+            <label for="yx-target-id">Target User UUID</label>
+            <input class="yx-input" id="yx-target-id" type="text" placeholder="00000000-0000-0000-0000-000000000000">
+          </div>
+          <div class="yx-field">
+            <label for="yx-ban-reason">Ban Reason</label>
+            <input class="yx-input" id="yx-ban-reason" type="text" placeholder="Rule violation">
+          </div>
+        </div>
+        <div class="yx-actions">
+          <button class="yx-btn yx-btn-danger" id="yx-ban-btn" type="button">Ban User</button>
+          <button class="yx-btn yx-btn-primary" id="yx-unban-btn" type="button">Unban User</button>
+          <button class="yx-btn" id="yx-load-profiles-btn" type="button">Load Profiles</button>
+        </div>
+        <div class="yx-table-wrap">
+          <table class="yx-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>MFA</th>
+                <th>Banned</th>
+                <th>Reason</th>
+                <th>UUID</th>
+              </tr>
+            </thead>
+            <tbody id="yx-profiles-tbody">
+              <tr><td colspan="6">No profiles loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="yx-card">
+        <h2>Diagnostics Log</h2>
+        <pre class="yx-log" id="yx-log">Ready.</pre>
+      </section>
+    </div>
+  `;
+}
+
+function writeLog(entry) {
+  const el = document.getElementById("yx-log");
+  if (!el) return;
+  const payload = { time: new Date().toISOString(), ...entry };
+  el.textContent = JSON.stringify(payload, null, 2);
+}
+
+function setBadges({ role = "guest", mfa = false, banned = false, reason = "" }) {
+  const roleBadge = document.getElementById("yx-role-badge");
+  const mfaBadge = document.getElementById("yx-mfa-badge");
+  const banBadge = document.getElementById("yx-ban-badge");
+  if (roleBadge) roleBadge.textContent = `Role: ${role}`;
+  if (mfaBadge) mfaBadge.textContent = `MFA: ${mfa ? "on" : "off"}`;
+  if (banBadge) banBadge.textContent = banned ? `Status: banned (${reason || "no reason"})` : "Status: clean";
+}
+
+export async function loadProfilesTable() {
+  const tbody = document.getElementById("yx-profiles-tbody");
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, username, role, mfa_enabled, is_banned, ban_reason")
+      .order("username", { ascending: true });
+
+    if (error) {
+      const formatted = formatError(error, "load_profiles_table");
+      writeLog(formatted);
+      return formatted;
     }
 
-    async function refreshSessionState() {
-        state.lastError = "";
-        try {
-            const { data: authData, error: authErr } = await supabase.auth.getUser();
-            if (authErr || !authData?.user) {
-                state.user = null; state.profile = null; state.profiles = [];
-                if (authErr) state.lastError = formatFetchError(authErr, "auth/v1/user");
-                return;
-            }
-            state.user = authData.user;
-            const { data: profile, error: pErr } = await supabase
-                .from("profiles")
-                .select("id, username, role, mfa_enabled, is_banned, ban_reason")
-                .eq("id", authData.user.id)
-                .single();
-            if (pErr) {
-                state.lastError = formatFetchError(pErr, "rest/v1/profiles");
-                state.profile = null;
-                return;
-            }
-            if (profile.is_banned) {
-                await supabase.auth.signOut();
-                state.user = null; state.profile = null;
-                state.lastError = `Banned: ${profile.ban_reason || "Account suspended"}`;
-                return;
-            }
-            state.profile = profile;
-            if (profile.role === "owner" || profile.role === "moderator") {
-                const { data: list, error: lErr } = await supabase
-                    .from("profiles")
-                    .select("id, username, role, is_banned, ban_reason")
-                    .order("username", { ascending: true });
-                state.profiles = lErr ? [] : (list || []);
-            } else {
-                state.profiles = [];
-            }
-        } catch (err) {
-            state.user = null; state.profile = null; state.profiles = [];
-            state.lastError = formatFetchError(err, "supabase");
-        }
+    if (tbody) {
+      if (!data?.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No rows returned.</td></tr>`;
+      } else {
+        tbody.innerHTML = data
+          .map(
+            (row) => `
+              <tr>
+                <td>${escapeHtml(row.username || "")}</td>
+                <td>${escapeHtml(row.role || "member")}</td>
+                <td>${row.mfa_enabled ? "yes" : "no"}</td>
+                <td>${row.is_banned ? "yes" : "no"}</td>
+                <td>${escapeHtml(row.ban_reason || "")}</td>
+                <td><code>${escapeHtml(row.id)}</code></td>
+              </tr>
+            `
+          )
+          .join("");
+      }
     }
 
-    window.yextrasBridge = {
-        getState() {
-            return toPlain({
-                user: state.user ? { id: state.user.id, email: state.user.email } : null,
-                profile: state.profile,
-                profiles: state.profiles,
-                lastError: state.lastError
-            });
-        },
-        async refresh() { await refreshSessionState(); return this.getState(); },
-        async signUp(username, email, password) {
-            try {
-                const { data, error } = await supabase.auth.signUp({ email, password });
-                if (error) return { ok: false, error: formatFetchError(error, "auth/v1/signup") };
-                if (data.user && data.session) {
-                    const { error: pErr } = await supabase.from("profiles").insert({ id: data.user.id, username });
-                    if (pErr) return { ok: false, error: formatFetchError(pErr, "rest/v1/profiles") };
-                    await refreshSessionState();
-                    return { ok: true, message: "Account created and signed in." };
-                }
-                return { ok: true, message: "Account created. Confirm your email before logging in." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "auth/v1/signup") };
-            }
-        },
-        async signIn(email, password) {
-            try {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
-                if (error) return { ok: false, error: formatFetchError(error, "auth/v1/token") };
-                await refreshSessionState();
-                if (state.lastError) return { ok: false, error: state.lastError };
-                return { ok: true, message: "Signed in." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "auth/v1/token") };
-            }
-        },
-        async verifyOtp(token) {
-            try {
-                const { error } = await supabase.auth.verifyOtp({ email: state.pendingOtpEmail, token, type: "email" });
-                if (error) return { ok: false, error: formatFetchError(error, "auth/v1/verify") };
-                await refreshSessionState();
-                return { ok: true, message: "OTP verified." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "auth/v1/verify") };
-            }
-        },
-        async signOut() {
-            try { await supabase.auth.signOut(); } catch (_) {}
-            await refreshSessionState();
-            return { ok: true, message: "Signed out." };
-        },
-        async rename(newUsername) {
-            if (!state.user) return { ok: false, error: "Not signed in." };
-            try {
-                const { error } = await supabase.from("profiles").update({ username: newUsername }).eq("id", state.user.id);
-                if (error) return { ok: false, error: formatFetchError(error, "rest/v1/profiles") };
-                await refreshSessionState();
-                return { ok: true, message: "Username updated." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "rest/v1/profiles") };
-            }
-        },
-        async updateEmail(email) {
-            try {
-                const { error } = await supabase.auth.updateUser({ email });
-                return error ? { ok: false, error: formatFetchError(error, "auth/v1/user") } : { ok: true, message: "Confirm via inbox." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "auth/v1/user") };
-            }
-        },
-        async updatePassword(password) {
-            try {
-                const { error } = await supabase.auth.updateUser({ password });
-                return error ? { ok: false, error: formatFetchError(error, "auth/v1/user") } : { ok: true, message: "Password updated." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "auth/v1/user") };
-            }
-        },
-        async toggleMfa() {
-            if (!state.user || !state.profile) return { ok: false, error: "Not signed in." };
-            try {
-                const nextVal = !Boolean(state.profile.mfa_enabled);
-                const { error } = await supabase.from("profiles").update({ mfa_enabled: nextVal }).eq("id", state.user.id);
-                if (error) return { ok: false, error: formatFetchError(error, "rest/v1/profiles") };
-                await refreshSessionState();
-                return { ok: true, message: `2FA flag ${nextVal ? "enabled" : "disabled"}.` };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "rest/v1/profiles") };
-            }
-        },
-        async setBan(targetUserId, banned, reason) {
-            try {
-                const { error } = await supabase.rpc("set_user_ban", { target_user_id: targetUserId, banned, reason });
-                if (error) return { ok: false, error: formatFetchError(error, "rpc/set_user_ban") };
-                await refreshSessionState();
-                return { ok: true, message: banned ? "User banned." : "User unbanned." };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "rpc/set_user_ban") };
-            }
-        },
-        async setRole(targetUserId, role) {
-            try {
-                const { error } = await supabase.from("profiles").update({ role }).eq("id", targetUserId);
-                if (error) return { ok: false, error: formatFetchError(error, "rest/v1/profiles") };
-                await refreshSessionState();
-                return { ok: true, message: `Role updated to ${role}.` };
-            } catch (err) {
-                return { ok: false, error: formatFetchError(err, "rest/v1/profiles") };
-            }
-        }
-    };
-    window.dispatchEvent(new Event("yextras-bridge-ready"));
-</script>
-<script type="py">
-import asyncio
-from pyscript import document, window
-from pyodide.ffi import create_proxy
-
-THEME_KEY = "yextras_portal_theme"
-ANNOUNCEMENT_KEY = "yextras_admin_announcement"
-ALLOWED_THEMES = ("theme-obsidian", "theme-midnight", "theme-slate")
-PAGES = ("home", "minecraft", "team", "about", "settings", "admin")
-latest_snap = {"profile": None, "profiles": []}
-
-
-def apply_theme(theme_name: str) -> None:
-    chosen = theme_name if theme_name in ALLOWED_THEMES else "theme-obsidian"
-    for t in ALLOWED_THEMES:
-        document.body.classList.remove(t)
-    document.body.classList.add(chosen)
-    window.localStorage.setItem(THEME_KEY, chosen)
-    select = document.getElementById("theme-select")
-    if select:
-        select.value = chosen
-
-
-def show_page(page_name: str) -> None:
-    role = (latest_snap.get("profile") or {}).get("role")
-    if page_name == "admin" and role not in ("owner", "moderator"):
-        page_name = "home"
-    target = page_name if page_name in PAGES else "home"
-    for p in PAGES:
-        view = document.getElementById(f"page-{p}")
-        if view:
-            view.classList.add("active") if p == target else view.classList.remove("active")
-    for btn in document.querySelectorAll(".nav button"):
-        btn.classList.add("active") if btn.getAttribute("data-page") == target else btn.classList.remove("active")
-    window.location.hash = target
-
-
-def _on_ban_click(target_id: str, banned: bool, reason_input_id: str):
-    def _handler(event=None):
-        reason = (document.getElementById(reason_input_id).value or "").strip()
-        asyncio.ensure_future(_set_ban(target_id, banned, reason))
-    return create_proxy(_handler)
-
-
-def _on_role_change(target_id: str, select_el):
-    def _handler(event=None):
-        new_role = select_el.value
-        asyncio.ensure_future(_set_role(target_id, new_role))
-    return create_proxy(_handler)
-
-
-def render_admin_panel(snap: dict) -> None:
-    profile = snap.get("profile") or {}
-    role = profile.get("role")
-    profiles = snap.get("profiles") or []
-    query = (document.getElementById("admin-search-input").value or "").strip().lower()
-
-    total = len(profiles)
-    banned_count = sum(1 for r in profiles if r.get("is_banned"))
-    active_count = total - banned_count
-
-    document.getElementById("admin-stat-total").textContent = str(total)
-    document.getElementById("admin-stat-active").textContent = str(active_count)
-    document.getElementById("admin-stat-banned").textContent = str(banned_count)
-
-    announcement = window.localStorage.getItem(ANNOUNCEMENT_KEY) or ""
-    document.getElementById("admin-announcement-preview").textContent = announcement or "None set."
-
-    container = document.getElementById("admin-users-list")
-    container.innerHTML = ""
-
-    filtered = [
-        r for r in profiles
-        if not query
-        or query in (r.get("username") or "").lower()
-        or query in (r.get("role") or "").lower()
-    ]
-
-    if not filtered:
-        empty = document.createElement("p")
-        empty.className = "muted"
-        empty.textContent = "No matching users."
-        container.appendChild(empty)
-        return
-
-    for row in filtered:
-        uid = row.get("id")
-        uname = row.get("username") or "user"
-        rname = row.get("role") or "member"
-        banned = bool(row.get("is_banned"))
-        reason = row.get("ban_reason") or ""
-
-        item = document.createElement("div")
-        item.className = "member-row"
-
-        info = document.createElement("span")
-        status_txt = f"BANNED ({reason})" if banned else "Active"
-        info.textContent = f"{uname} [{rname}] — {status_txt}"
-        item.appendChild(info)
-
-        if uid != profile.get("id"):
-            actions = document.createElement("div")
-            actions.className = "member-actions"
-
-            if role == "owner":
-                role_sel = document.createElement("select")
-                for opt_role in ("member", "moderator", "owner"):
-                    opt = document.createElement("option")
-                    opt.value = opt_role
-                    opt.textContent = opt_role
-                    if opt_role == rname:
-                        opt.selected = True
-                    role_sel.appendChild(opt)
-                role_sel.addEventListener("change", _on_role_change(uid, role_sel))
-                actions.appendChild(role_sel)
-
-            ban_btn = document.createElement("button")
-            ban_btn.type = "button"
-            ban_btn.className = "btn-white" if banned else "btn-black"
-            ban_btn.textContent = "Unban" if banned else "Ban"
-            ban_btn.addEventListener("click", _on_ban_click(uid, not banned, "admin-ban-reason-input"))
-            actions.appendChild(ban_btn)
-            item.appendChild(actions)
-
-        container.appendChild(item)
-
-
-def render_ui(snap: dict) -> None:
-    global latest_snap
-    latest_snap = snap
-    profile = snap.get("profile")
-    logged_out = document.getElementById("auth-logged-out")
-    logged_in = document.getElementById("auth-logged-in")
-    mod_panel = document.getElementById("owner-mod-panel")
-    profiles_list = document.getElementById("profiles-list")
-    nav_admin_btn = document.getElementById("nav-admin-btn")
-
-    if profile:
-        logged_out.style.display = "none"
-        logged_in.style.display = "block"
-        username = profile.get("username") or "Member"
-        role = profile.get("role") or "member"
-        mfa = bool(profile.get("mfa_enabled", False))
-
-        document.getElementById("welcome-username").textContent = username
-        document.getElementById("owner-badge").style.display = "inline-block" if role == "owner" else "none"
-        document.getElementById("mfa-status-text").textContent = "Enabled" if mfa else "Disabled"
-        document.getElementById("mfa-toggle-btn").textContent = "Disable 2FA" if mfa else "Enable 2FA"
-        document.getElementById("settings-session-user").textContent = username
-        document.getElementById("settings-session-role").textContent = role
-        document.getElementById("settings-session-mfa").textContent = "Enabled" if mfa else "Disabled"
-
-        is_staff = role in ("owner", "moderator")
-        nav_admin_btn.style.display = "inline-block" if is_staff else "none"
-
-        if is_staff:
-            mod_panel.style.display = "block"
-            profiles_list.innerHTML = ""
-            for row in snap.get("profiles") or []:
-                uid, uname, rname, banned = row.get("id"), row.get("username"), row.get("role"), bool(row.get("is_banned"))
-                if uid == profile.get("id"):
-                    continue
-                item = document.createElement("div")
-                item.className = "member-row"
-                info = document.createElement("span")
-                info.textContent = f"{uname} ({rname}) — {'BANNED' if banned else 'Active'}"
-                btn = document.createElement("button")
-                btn.type = "button"
-                btn.className = "btn-white" if banned else "btn-black"
-                btn.textContent = "Unban" if banned else "Ban"
-                btn.addEventListener("click", _on_ban_click(uid, not banned, "ban-reason-input"))
-                item.appendChild(info)
-                item.appendChild(btn)
-                profiles_list.appendChild(item)
-            render_admin_panel(snap)
-        else:
-            mod_panel.style.display = "none"
-            if (window.location.hash or "").lstrip("#") == "admin":
-                show_page("home")
-    else:
-        logged_out.style.display = "block"
-        logged_in.style.display = "none"
-        mod_panel.style.display = "none"
-        nav_admin_btn.style.display = "none"
-        document.getElementById("settings-session-user").textContent = "Guest"
-        document.getElementById("settings-session-role").textContent = "visitor"
-        document.getElementById("settings-session-mfa").textContent = "Disabled"
-        if (window.location.hash or "").lstrip("#") == "admin":
-            show_page("home")
-
-
-async def _sync_and_render():
-    bridge = getattr(window, "yextrasBridge", None)
-    if bridge:
-        render_ui((await bridge.refresh()).to_py())
-
-
-async def _signup():
-    u = (document.getElementById("signup-user").value or "").strip()
-    e = (document.getElementById("signup-email").value or "").strip()
-    p = document.getElementById("signup-pass").value or ""
-    if not u or not e or not p:
-        return window.alert("All fields required.")
-    res = (await window.yextrasBridge.signUp(u, e, p)).to_py()
-    window.alert(res.get("message") or res.get("error") or "Done.")
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _login():
-    e = (document.getElementById("login-email").value or "").strip()
-    p = document.getElementById("login-pass").value or ""
-    if not e or not p:
-        return window.alert("Email and password required.")
-    res = (await window.yextrasBridge.signIn(e, p)).to_py()
-    if not res.get("ok"):
-        return window.alert(res.get("error", "Login failed."))
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _verify_otp():
-    res = (await window.yextrasBridge.verifyOtp((document.getElementById("login-otp-code").value or "").strip())).to_py()
-    if not res.get("ok"):
-        return window.alert(res.get("error", "OTP failed."))
-    document.getElementById("login-otp-box").style.display = "none"
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _logout():
-    await window.yextrasBridge.signOut()
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _rename():
-    res = (await window.yextrasBridge.rename((document.getElementById("rename-input").value or "").strip())).to_py()
-    window.alert(res.get("message") or res.get("error") or "Done.")
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _update_email():
-    res = (await window.yextrasBridge.updateEmail((document.getElementById("email-input").value or "").strip())).to_py()
-    window.alert(res.get("message") or res.get("error") or "Done.")
-
-
-async def _update_password():
-    res = (await window.yextrasBridge.updatePassword(document.getElementById("new-pass-input").value or "")).to_py()
-    window.alert(res.get("message") or res.get("error") or "Done.")
-
-
-async def _toggle_mfa():
-    res = (await window.yextrasBridge.toggleMfa()).to_py()
-    if not res.get("ok"):
-        return window.alert(res.get("error", "Toggle failed."))
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _signout_everywhere():
-    await window.yextrasBridge.signOut()
-    render_ui(window.yextrasBridge.getState().to_py())
-    window.alert("Signed out.")
-
-
-async def _set_ban(target_id: str, banned: bool, reason: str):
-    res = (await window.yextrasBridge.setBan(target_id, banned, reason)).to_py()
-    window.alert(res.get("message") or res.get("error") or "Done.")
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-async def _set_role(target_id: str, role: str):
-    res = (await window.yextrasBridge.setRole(target_id, role)).to_py()
-    window.alert(res.get("message") or res.get("error") or "Done.")
-    render_ui(window.yextrasBridge.getState().to_py())
-
-
-def nav_home(event=None): show_page("home")
-def nav_minecraft(event=None): show_page("minecraft")
-def nav_team(event=None): show_page("team")
-def nav_about(event=None): show_page("about")
-def nav_settings(event=None): show_page("settings")
-def nav_admin(event=None): show_page("admin")
-
-
-def handle_theme_change(event=None):
-    select = document.getElementById("theme-select")
-    if select:
-        apply_theme(select.value)
-
-
-def handle_admin_filter(event=None):
-    render_admin_panel(latest_snap)
-
-
-def handle_save_announcement(event=None):
-    text = (document.getElementById("admin-announcement-input").value or "").strip()
-    window.localStorage.setItem(ANNOUNCEMENT_KEY, text)
-    render_admin_panel(latest_snap)
-    window.alert("Announcement saved locally.")
-
-
-def handle_signup(event=None): asyncio.ensure_future(_signup())
-def handle_login(event=None): asyncio.ensure_future(_login())
-def handle_verify_otp(event=None): asyncio.ensure_future(_verify_otp())
-def handle_logout(event=None): asyncio.ensure_future(_logout())
-def handle_rename(event=None): asyncio.ensure_future(_rename())
-def handle_update_email(event=None): asyncio.ensure_future(_update_email())
-def handle_update_password(event=None): asyncio.ensure_future(_update_password())
-def handle_toggle_mfa(event=None): asyncio.ensure_future(_toggle_mfa())
-def handle_signout_everywhere(event=None): asyncio.ensure_future(_signout_everywhere())
-def handle_refresh_profiles(event=None): asyncio.ensure_future(_sync_and_render())
-def _on_bridge_ready(event=None): asyncio.ensure_future(_sync_and_render())
-
-
-window.addEventListener("yextras-bridge-ready", create_proxy(_on_bridge_ready))
-apply_theme(window.localStorage.getItem(THEME_KEY) or "theme-obsidian")
-initial_hash = (window.location.hash or "").lstrip("#")
-if initial_hash in PAGES and initial_hash != "admin":
-    show_page(initial_hash)
-asyncio.ensure_future(_sync_and_render())
-status = document.getElementById("py-status")
-if status:
-    status.textContent = "PyScript + Supabase bridge ready."
-</script>
-</body>
-</html>
-"""
-
-if __name__ == "__main__":
-    Path("index.html").write_text(INDEX_HTML, encoding="utf-8")
-    print("Wrote index.html")
+    const result = { ok: true, stage: "load_profiles_table", count: data?.length ?? 0 };
+    writeLog(result);
+    return result;
+  } catch (err) {
+    const formatted = formatError(err, "load_profiles_table_fetch");
+    writeLog(formatted);
+    return formatted;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+export async function refreshSessionAndProfile() {
+  const statusEl = document.getElementById("yx-status-text");
+  const summaryEl = document.getElementById("yx-profile-summary");
+  const adminEl = document.getElementById("admin");
+  const usernameInput = document.getElementById("yx-display-username");
+
+  if (SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY") {
+    if (statusEl) statusEl.textContent = "Set SUPABASE_ANON_KEY to your Publishable/anon key before testing.";
+    setBadges({ role: "unconfigured" });
+    writeLog({ ok: false, stage: "config", error: "SUPABASE_ANON_KEY placeholder is still set." });
+    return;
+  }
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) {
+      const formatted = formatError(sessionError, "get_session");
+      if (statusEl) statusEl.textContent = "Session error.";
+      writeLog(formatted);
+      return formatted;
+    }
+
+    const user = sessionData.session?.user ?? null;
+    if (!user) {
+      adminEl?.classList.add("yx-hidden");
+      if (statusEl) statusEl.textContent = "Signed out.";
+      if (summaryEl) summaryEl.textContent = "No active session.";
+      setBadges({ role: "guest" });
+      return { ok: true, authenticated: false };
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, username, role, mfa_enabled, is_banned, ban_reason")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      const formatted = formatError(profileError, "load_profile");
+      if (statusEl) statusEl.textContent = "Profile query failed.";
+      writeLog(formatted);
+      return formatted;
+    }
+
+    const role = profile?.role || "member";
+    const isStaff = role === "owner" || role === "moderator";
+    adminEl?.classList.toggle("yx-hidden", !isStaff);
+
+    if (statusEl) statusEl.textContent = `Connected as ${user.email}`;
+    if (summaryEl) {
+      summaryEl.textContent = `User: ${profile?.username || "member"} | Role: ${role} | ID: ${user.id}`;
+    }
+    if (usernameInput && profile?.username) {
+      usernameInput.value = profile.username;
+    }
+
+    setBadges({
+      role,
+      mfa: Boolean(profile?.mfa_enabled),
+      banned: Boolean(profile?.is_banned),
+      reason: profile?.ban_reason || ""
+    });
+
+    if (isStaff) {
+      await loadProfilesTable();
+    }
+
+    const state = { ok: true, stage: "session_loaded", userId: user.id, profile };
+    writeLog(state);
+    return state;
+  } catch (err) {
+    const formatted = formatError(err, "session_fetch");
+    if (statusEl) statusEl.textContent = "Failed to fetch from Supabase.";
+    writeLog(formatted);
+    return formatted;
+  }
+}
+
+export async function setUserBan(targetUserId, banned, reason = "") {
+  if (!targetUserId) {
+    const res = { ok: false, stage: "validation", error: "Target user UUID is required." };
+    writeLog(res);
+    return res;
+  }
+
+  try {
+    const { error } = await supabase.rpc("set_user_ban", {
+      target_user_id: targetUserId,
+      banned: Boolean(banned),
+      reason: banned ? reason : ""
+    });
+    if (error) {
+      const formatted = formatError(error, "rpc_set_user_ban");
+      writeLog(formatted);
+      return formatted;
+    }
+    await loadProfilesTable();
+    const res = { ok: true, stage: "rpc_set_user_ban", targetUserId, banned: Boolean(banned), reason };
+    writeLog(res);
+    return res;
+  } catch (err) {
+    const formatted = formatError(err, "rpc_fetch");
+    writeLog(formatted);
+    return formatted;
+  }
+}
+
+function wireEvents() {
+  document.getElementById("yx-signup-btn")?.addEventListener("click", async () => {
+    const email = document.getElementById("yx-email")?.value?.trim() || "";
+    const password = document.getElementById("yx-password")?.value || "";
+    const username = document.getElementById("yx-username")?.value?.trim() || "member";
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
+      if (error) return writeLog(formatError(error, "signup"));
+      writeLog({ ok: true, stage: "signup", userId: data.user?.id || null, needsEmailConfirm: !data.session });
+      await refreshSessionAndProfile();
+    } catch (err) {
+      writeLog(formatError(err, "signup_fetch"));
+    }
+  });
+
+  document.getElementById("yx-signin-btn")?.addEventListener("click", async () => {
+    const email = document.getElementById("yx-email")?.value?.trim() || "";
+    const password = document.getElementById("yx-password")?.value || "";
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return writeLog(formatError(error, "signin"));
+      writeLog({ ok: true, stage: "signin", userId: data.user?.id || null });
+      await refreshSessionAndProfile();
+    } catch (err) {
+      writeLog(formatError(err, "signin_fetch"));
+    }
+  });
+
+  document.getElementById("yx-signout-btn")?.addEventListener("click", async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) return writeLog(formatError(error, "signout"));
+      writeLog({ ok: true, stage: "signout" });
+      await refreshSessionAndProfile();
+    } catch (err) {
+      writeLog(formatError(err, "signout_fetch"));
+    }
+  });
+
+  document.getElementById("yx-refresh-btn")?.addEventListener("click", refreshSessionAndProfile);
+
+  document.getElementById("yx-save-profile-btn")?.addEventListener("click", async () => {
+    const nextUsername = document.getElementById("yx-display-username")?.value?.trim() || "";
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session?.user?.id;
+      if (!userId) return writeLog({ ok: false, stage: "save_profile", error: "Not signed in." });
+      const { error } = await supabase.from("profiles").update({ username: nextUsername }).eq("id", userId);
+      if (error) return writeLog(formatError(error, "save_profile"));
+      writeLog({ ok: true, stage: "save_profile", username: nextUsername });
+      await refreshSessionAndProfile();
+    } catch (err) {
+      writeLog(formatError(err, "save_profile_fetch"));
+    }
+  });
+
+  document.getElementById("yx-ping-btn")?.addEventListener("click", async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+        headers: { apikey: SUPABASE_ANON_KEY }
+      });
+      const text = await res.text();
+      writeLog({ ok: res.ok, stage: "auth_health", status: res.status, body: text });
+    } catch (err) {
+      writeLog(formatError(err, "auth_health_fetch"));
+    }
+  });
+
+  document.getElementById("yx-ban-btn")?.addEventListener("click", () => {
+    const targetId = document.getElementById("yx-target-id")?.value?.trim() || "";
+    const reason = document.getElementById("yx-ban-reason")?.value?.trim() || "";
+    setUserBan(targetId, true, reason);
+  });
+
+  document.getElementById("yx-unban-btn")?.addEventListener("click", () => {
+    const targetId = document.getElementById("yx-target-id")?.value?.trim() || "";
+    setUserBan(targetId, false, "");
+  });
+
+  document.getElementById("yx-load-profiles-btn")?.addEventListener("click", loadProfilesTable);
+}
+
+renderShell();
+wireEvents();
+
+supabase.auth.onAuthStateChange(() => {
+  refreshSessionAndProfile();
+});
+
+refreshSessionAndProfile();
+
+globalThis.YextrasPortal = {
+  supabase,
+  refreshSessionAndProfile,
+  loadProfilesTable,
+  setUserBan
+};
