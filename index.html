@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yextras — Multiplayer Portal (PyScript)</title>
+    <title>Yextras — Multiplayer Portal (PyScript + Supabase)</title>
     <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
     <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
     <style>
@@ -147,21 +147,28 @@
         .danger-note { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border); }
         .page-view { display: none; }
         .page-view.active { display: block; }
-        .status-bar {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 14px;
+        .status-bar { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+        .member-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--card-border);
         }
+        .member-row:last-child { border-bottom: 0; }
+        .member-row button { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; }
     </style>
 </head>
 <body class="theme-obsidian">
 <div class="container">
-    <div id="py-status" class="status-bar">Loading browser Python (PyScript)...</div>
+    <div id="py-status" class="status-bar">Loading browser Python (PyScript) &amp; Supabase client...</div>
 
     <header class="topbar">
         <div>
             <h1 class="brand">Yextras</h1>
-            <p class="tagline">Multiplayer Portal &amp; Community Hub (Browser Python)</p>
+            <p class="tagline">Multiplayer Portal &amp; Community Hub</p>
         </div>
         <nav class="nav" aria-label="Primary Navigation">
             <button type="button" data-page="home" class="active" py-click="nav_home">Home</button>
@@ -193,23 +200,22 @@
                 <div id="auth-logged-out">
                     <section class="card">
                         <h3>Log In</h3>
-                        <label for="login-user">Username</label>
-                        <input id="login-user" type="text" autocomplete="username" placeholder="Your username">
+                        <label for="login-email">Email</label>
+                        <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com">
                         <label for="login-pass">Password</label>
                         <input id="login-pass" type="password" autocomplete="current-password" placeholder="Your password">
                         <button class="btn-white" type="button" py-click="handle_login">Log In</button>
 
-                        <div id="login-2fa-box" class="sub-panel" style="display:none;">
-                            <p class="muted">Demo 2FA code shown in alert/console (no SMTP on GitHub Pages).</p>
-                            <label for="login-2fa-code">6-Digit Code</label>
-                            <input id="login-2fa-code" type="text" maxlength="6" placeholder="123456">
-                            <button class="btn-black" type="button" py-click="handle_verify_login_2fa">Verify Code</button>
+                        <div id="login-otp-box" class="sub-panel" style="display:none;">
+                            <p class="muted">Enter the 6-digit email OTP sent to your inbox.</p>
+                            <label for="login-otp-code">6-Digit Code</label>
+                            <input id="login-otp-code" type="text" maxlength="6" placeholder="123456">
+                            <button class="btn-black" type="button" py-click="handle_verify_otp">Verify OTP</button>
                         </div>
                     </section>
 
                     <section class="card">
                         <h3>Create Account</h3>
-                        <p class="muted">First registered account receives [Owner]. Stored in browser localStorage.</p>
                         <label for="signup-user">Username</label>
                         <input id="signup-user" type="text" autocomplete="username" placeholder="Choose username">
                         <label for="signup-email">Email</label>
@@ -226,7 +232,7 @@
                             Welcome, <span id="welcome-username"></span>
                             <span id="owner-badge" class="badge" style="display:none;">[Owner]</span>
                         </h3>
-                        <p class="muted">Signed in to your Yextras account.</p>
+                        <p class="muted">Authenticated via Supabase.</p>
                         <button class="btn-black" type="button" py-click="handle_logout">Log Out</button>
 
                         <div class="sub-panel">
@@ -238,27 +244,28 @@
 
                             <label for="email-input">Change Email</label>
                             <input id="email-input" type="email" placeholder="New email address">
-                            <button class="btn-black" type="button" py-click="handle_send_email_code">Send 6-Digit Code</button>
+                            <button class="btn-black" type="button" py-click="handle_update_email">Update Email</button>
 
-                            <div id="email-verify-box" class="sub-panel" style="display:none;">
-                                <label for="email-code-input">Verification Code</label>
-                                <input id="email-code-input" type="text" maxlength="6" placeholder="123456">
-                                <button class="btn-white" type="button" py-click="handle_confirm_email">Confirm Email</button>
-                            </div>
-
-                            <label for="old-pass-input">Current Password</label>
-                            <input id="old-pass-input" type="password" placeholder="Current password">
                             <label for="new-pass-input">New Password</label>
                             <input id="new-pass-input" type="password" placeholder="New password">
-                            <button class="btn-black" type="button" py-click="handle_password_change">Update Password</button>
+                            <button class="btn-black" type="button" py-click="handle_update_password">Update Password</button>
 
-                            <label>Two-Factor Email Security (2FA)</label>
+                            <label>Two-Factor Preference Flag</label>
                             <p class="muted">Status: <strong id="mfa-status-text">Disabled</strong></p>
                             <button id="mfa-toggle-btn" class="btn-white" type="button" py-click="handle_toggle_mfa">Enable 2FA</button>
 
                             <div class="danger-note">
-                                <button class="btn-black" type="button" py-click="handle_delete_account">Delete Account</button>
+                                <button class="btn-black" type="button" py-click="handle_signout_everywhere">Sign Out Everywhere</button>
                             </div>
+                        </div>
+
+                        <!-- Owner-only moderation panel (enforced server-side by RLS + set_user_ban RPC) -->
+                        <div id="owner-mod-panel" class="sub-panel" style="display:none;">
+                            <h3>Owner Moderation (RPC Enforced)</h3>
+                            <label for="ban-reason-input">Ban Reason</label>
+                            <input id="ban-reason-input" type="text" placeholder="Rule violation">
+                            <button class="btn-white" type="button" py-click="handle_refresh_profiles">Refresh Profiles</button>
+                            <div id="profiles-list" class="sub-panel"></div>
                         </div>
                     </section>
                 </div>
@@ -299,8 +306,8 @@
                 Minecraft Java Edition (v1.21.11) experience.
             </p>
             <p class="muted">
-                Runs directly on GitHub Pages using PyScript (browser Python) with strict black-and-white
-                buttons and no Rules page.
+                Static UI hosted on GitHub Pages with PyScript shell wiring and Supabase Postgres RLS/RPC
+                for server-enforced roles and bans.
             </p>
             <button type="button" class="btn-white" py-click="nav_home">Back to Home</button>
         </div>
@@ -321,7 +328,7 @@
                 <p class="muted">
                     Session: <strong id="settings-session-user">Guest</strong><br>
                     Role: <strong id="settings-session-role">visitor</strong><br>
-                    Email 2FA: <strong id="settings-session-mfa">Disabled</strong>
+                    2FA Flag: <strong id="settings-session-mfa">Disabled</strong>
                 </p>
             </div>
             <button type="button" class="btn-black" py-click="nav_home">Back to Home</button>
@@ -329,57 +336,185 @@
     </section>
 </div>
 
+<script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const state = {
+        user: null,
+        profile: null,
+        profiles: [],
+        pendingOtpEmail: "",
+        lastError: ""
+    };
+
+    function toPlain(val) {
+        return JSON.parse(JSON.stringify(val ?? null));
+    }
+
+    async function refreshSessionState() {
+        state.lastError = "";
+        const { data: authData, error: authErr } = await supabase.auth.getUser();
+        if (authErr || !authData?.user) {
+            state.user = null;
+            state.profile = null;
+            state.profiles = [];
+            return;
+        }
+        state.user = authData.user;
+
+        const { data: profile, error: pErr } = await supabase
+            .from("profiles")
+            .select("id, username, role, mfa_enabled, is_banned, ban_reason")
+            .eq("id", authData.user.id)
+            .single();
+
+        if (pErr) {
+            state.lastError = pErr.message;
+            state.profile = null;
+            return;
+        }
+
+        if (profile.is_banned) {
+            await supabase.auth.signOut();
+            state.user = null;
+            state.profile = null;
+            state.lastError = `Banned: ${profile.ban_reason || "Account suspended"}`;
+            return;
+        }
+
+        state.profile = profile;
+        if (profile.role === "owner") {
+            const { data: list } = await supabase
+                .from("profiles")
+                .select("id, username, role, is_banned, ban_reason")
+                .order("username", { ascending: true });
+            state.profiles = list || [];
+        } else {
+            state.profiles = [];
+        }
+    }
+
+    window.yextrasBridge = {
+        getState() {
+            return toPlain({
+                user: state.user ? { id: state.user.id, email: state.user.email } : null,
+                profile: state.profile,
+                profiles: state.profiles,
+                lastError: state.lastError
+            });
+        },
+        async refresh() {
+            await refreshSessionState();
+            return this.getState();
+        },
+        async signUp(username, email, password) {
+            state.lastError = "";
+            const { data, error } = await supabase.auth.signUp({ email, password });
+            if (error) return { ok: false, error: error.message };
+            if (data.user && data.session) {
+                const { error: pErr } = await supabase
+                    .from("profiles")
+                    .insert({ id: data.user.id, username });
+                if (pErr) return { ok: false, error: pErr.message };
+                await refreshSessionState();
+                return { ok: true, message: "Account created and signed in." };
+            }
+            return { ok: true, message: "Account created. Confirm your email before logging in." };
+        },
+        async signIn(email, password) {
+            state.lastError = "";
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) return { ok: false, error: error.message };
+            await refreshSessionState();
+            if (state.lastError) return { ok: false, error: state.lastError };
+            return { ok: true, message: "Signed in." };
+        },
+        async sendOtp(email) {
+            state.pendingOtpEmail = email;
+            const { error } = await supabase.auth.signInWithOtp({ email });
+            if (error) return { ok: false, error: error.message };
+            return { ok: true, message: "6-digit code sent." };
+        },
+        async verifyOtp(token) {
+            const { error } = await supabase.auth.verifyOtp({
+                email: state.pendingOtpEmail,
+                token,
+                type: "email"
+            });
+            if (error) return { ok: false, error: error.message };
+            await refreshSessionState();
+            return { ok: true, message: "OTP verified." };
+        },
+        async signOut() {
+            await supabase.auth.signOut();
+            await refreshSessionState();
+            return { ok: true, message: "Signed out." };
+        },
+        async rename(newUsername) {
+            if (!state.user) return { ok: false, error: "Not signed in." };
+            const { error } = await supabase
+                .from("profiles")
+                .update({ username: newUsername })
+                .eq("id", state.user.id);
+            if (error) return { ok: false, error: error.message };
+            await refreshSessionState();
+            return { ok: true, message: "Username updated." };
+        },
+        async updateEmail(email) {
+            const { error } = await supabase.auth.updateUser({ email });
+            if (error) return { ok: false, error: error.message };
+            return { ok: true, message: "Email update requested. Confirm via inbox." };
+        },
+        async updatePassword(password) {
+            const { error } = await supabase.auth.updateUser({ password });
+            if (error) return { ok: false, error: error.message };
+            return { ok: true, message: "Password updated." };
+        },
+        async toggleMfa() {
+            if (!state.user || !state.profile) return { ok: false, error: "Not signed in." };
+            const nextVal = !Boolean(state.profile.mfa_enabled);
+            const { error } = await supabase
+                .from("profiles")
+                .update({ mfa_enabled: nextVal })
+                .eq("id", state.user.id);
+            if (error) return { ok: false, error: error.message };
+            await refreshSessionState();
+            return { ok: true, message: `2FA flag ${nextVal ? "enabled" : "disabled"}.` };
+        },
+        async setBan(targetUserId, banned, reason) {
+            const { error } = await supabase.rpc("set_user_ban", {
+                target_user_id: targetUserId,
+                banned,
+                reason
+            });
+            if (error) return { ok: false, error: error.message };
+            await refreshSessionState();
+            return { ok: true, message: banned ? "User banned." : "User unbanned." };
+        }
+    };
+
+    window.dispatchEvent(new Event("yextras-bridge-ready"));
+</script>
+
 <script type="py">
-import json
-import random
+import asyncio
 from pyscript import document, window
+from pyodide.ffi import create_proxy
 
 THEME_KEY = "yextras_portal_theme"
-USERS_KEY = "yextras_users_db"
-SESSION_KEY = "yextras_current_user"
 ALLOWED_THEMES = ("theme-obsidian", "theme-midnight", "theme-slate")
 PAGES = ("home", "minecraft", "team", "about", "settings")
-
-pending_2fa = None
-pending_email = None
-
-
-def load_users() -> dict:
-    raw = window.localStorage.getItem(USERS_KEY)
-    if not raw:
-        return {}
-    try:
-        data = json.loads(raw)
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
-
-
-def save_users(users: dict) -> None:
-    window.localStorage.setItem(USERS_KEY, json.dumps(users))
-
-
-def get_current_user() -> str:
-    return window.localStorage.getItem(SESSION_KEY) or ""
-
-
-def set_current_user(username: str) -> None:
-    if username:
-        window.localStorage.setItem(SESSION_KEY, username)
-    else:
-        window.localStorage.removeItem(SESSION_KEY)
-
-
-def gen6() -> str:
-    return f"{random.randint(100000, 999999)}"
 
 
 def apply_theme(theme_name: str) -> None:
     chosen = theme_name if theme_name in ALLOWED_THEMES else "theme-obsidian"
-    body = document.body
     for t in ALLOWED_THEMES:
-        body.classList.remove(t)
-    body.classList.add(chosen)
+        document.body.classList.remove(t)
+    document.body.classList.add(chosen)
     window.localStorage.setItem(THEME_KEY, chosen)
     select = document.getElementById("theme-select")
     if select:
@@ -391,10 +526,7 @@ def show_page(page_name: str) -> None:
     for p in PAGES:
         view = document.getElementById(f"page-{p}")
         if view:
-            if p == target:
-                view.classList.add("active")
-            else:
-                view.classList.remove("active")
+            view.classList.add("active") if p == target else view.classList.remove("active")
     for btn in document.querySelectorAll(".nav button"):
         if btn.getAttribute("data-page") == target:
             btn.classList.add("active")
@@ -403,19 +535,27 @@ def show_page(page_name: str) -> None:
     window.location.hash = target
 
 
-def render_auth_ui() -> None:
-    username = get_current_user()
-    users = load_users()
-    user_obj = users.get(username) if username else None
+def _on_ban_click(target_id: str, banned: bool):
+    def _handler(event=None):
+        reason = (document.getElementById("ban-reason-input").value or "").strip()
+        asyncio.ensure_future(_set_ban(target_id, banned, reason))
+    return create_proxy(_handler)
 
+
+def render_ui(snap: dict) -> None:
+    profile = snap.get("profile")
     logged_out = document.getElementById("auth-logged-out")
     logged_in = document.getElementById("auth-logged-in")
+    mod_panel = document.getElementById("owner-mod-panel")
+    profiles_list = document.getElementById("profiles-list")
 
-    if user_obj:
+    if profile:
         logged_out.style.display = "none"
         logged_in.style.display = "block"
-        mfa = bool(user_obj.get("mfa_enabled", False))
-        role = user_obj.get("role", "member")
+        username = profile.get("username") or "Member"
+        role = profile.get("role") or "member"
+        mfa = bool(profile.get("mfa_enabled", False))
+
         document.getElementById("welcome-username").textContent = username
         document.getElementById("owner-badge").style.display = "inline-block" if role == "owner" else "none"
         document.getElementById("mfa-status-text").textContent = "Enabled" if mfa else "Disabled"
@@ -423,12 +563,139 @@ def render_auth_ui() -> None:
         document.getElementById("settings-session-user").textContent = username
         document.getElementById("settings-session-role").textContent = role
         document.getElementById("settings-session-mfa").textContent = "Enabled" if mfa else "Disabled"
+
+        if role == "owner":
+            mod_panel.style.display = "block"
+            profiles_list.innerHTML = ""
+            for row in snap.get("profiles") or []:
+                uid = row.get("id")
+                uname = row.get("username")
+                rname = row.get("role")
+                banned = bool(row.get("is_banned"))
+                if uid == profile.get("id"):
+                    continue
+
+                item = document.createElement("div")
+                item.className = "member-row"
+
+                info = document.createElement("span")
+                info.textContent = f"{uname} ({rname}) — {'BANNED' if banned else 'Active'}"
+
+                btn = document.createElement("button")
+                btn.type = "button"
+                btn.className = "btn-white" if banned else "btn-black"
+                btn.textContent = "Unban" if banned else "Ban"
+                btn.addEventListener("click", _on_ban_click(uid, not banned))
+
+                item.appendChild(info)
+                item.appendChild(btn)
+                profiles_list.appendChild(item)
+        else:
+            mod_panel.style.display = "none"
     else:
         logged_out.style.display = "block"
         logged_in.style.display = "none"
+        mod_panel.style.display = "none"
         document.getElementById("settings-session-user").textContent = "Guest"
         document.getElementById("settings-session-role").textContent = "visitor"
         document.getElementById("settings-session-mfa").textContent = "Disabled"
+
+
+async def _sync_and_render():
+    bridge = getattr(window, "yextrasBridge", None)
+    if not bridge:
+        return
+    snap = (await bridge.refresh()).to_py()
+    render_ui(snap)
+
+
+async def _signup():
+    username = (document.getElementById("signup-user").value or "").strip()
+    email = (document.getElementById("signup-email").value or "").strip()
+    password = document.getElementById("signup-pass").value or ""
+    if not username or not email or not password:
+        window.alert("Username, email, and password are required.")
+        return
+    res = (await window.yextrasBridge.signUp(username, email, password)).to_py()
+    if not res.get("ok"):
+        window.alert(res.get("error", "Signup failed."))
+        return
+    window.alert(res.get("message", "Done."))
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _login():
+    email = (document.getElementById("login-email").value or "").strip()
+    password = document.getElementById("login-pass").value or ""
+    if not email or not password:
+        window.alert("Email and password are required.")
+        return
+    res = (await window.yextrasBridge.signIn(email, password)).to_py()
+    if not res.get("ok"):
+        window.alert(res.get("error", "Login failed."))
+        return
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _verify_otp():
+    token = (document.getElementById("login-otp-code").value or "").strip()
+    res = (await window.yextrasBridge.verifyOtp(token)).to_py()
+    if not res.get("ok"):
+        window.alert(res.get("error", "OTP failed."))
+        return
+    document.getElementById("login-otp-box").style.display = "none"
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _logout():
+    await window.yextrasBridge.signOut()
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _rename():
+    new_name = (document.getElementById("rename-input").value or "").strip()
+    res = (await window.yextrasBridge.rename(new_name)).to_py()
+    if not res.get("ok"):
+        window.alert(res.get("error", "Rename failed."))
+        return
+    document.getElementById("rename-input").value = ""
+    window.alert(res.get("message", "Updated."))
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _update_email():
+    email = (document.getElementById("email-input").value or "").strip()
+    res = (await window.yextrasBridge.updateEmail(email)).to_py()
+    window.alert(res.get("message") or res.get("error") or "Done.")
+
+
+async def _update_password():
+    password = document.getElementById("new-pass-input").value or ""
+    res = (await window.yextrasBridge.updatePassword(password)).to_py()
+    window.alert(res.get("message") or res.get("error") or "Done.")
+
+
+async def _toggle_mfa():
+    res = (await window.yextrasBridge.toggleMfa()).to_py()
+    if not res.get("ok"):
+        window.alert(res.get("error", "Toggle failed."))
+        return
+    render_ui(window.yextrasBridge.getState().to_py())
+
+
+async def _signout_everywhere():
+    await window.yextrasBridge.signOut()
+    render_ui(window.yextrasBridge.getState().to_py())
+    window.alert("Signed out.")
+
+
+async def _set_ban(target_id: str, banned: bool, reason: str):
+    res = (await window.yextrasBridge.setBan(target_id, banned, reason)).to_py()
+    if not res.get("ok"):
+        window.alert(res.get("error", "Moderation failed."))
+        return
+    window.alert(res.get("message", "Updated."))
+    render_ui(window.yextrasBridge.getState().to_py())
 
 
 def nav_home(event=None): show_page("home")
@@ -444,160 +711,32 @@ def handle_theme_change(event=None):
         apply_theme(select.value)
 
 
-def handle_signup(event=None):
-    username = (document.getElementById("signup-user").value or "").strip()
-    email = (document.getElementById("signup-email").value or "").strip()
-    password = document.getElementById("signup-pass").value or ""
-    if not username or not email or not password:
-        window.alert("Username, email, and password are required.")
-        return
-    users = load_users()
-    if username in users:
-        window.alert("Username is already taken.")
-        return
-    role = "owner" if len(users) == 0 else "member"
-    users[username] = {"email": email, "password": password, "mfa_enabled": False, "role": role}
-    save_users(users)
-    set_current_user(username)
-    window.alert(f"Account '{username}' created ({role}).")
-    render_auth_ui()
+def handle_signup(event=None): asyncio.ensure_future(_signup())
+def handle_login(event=None): asyncio.ensure_future(_login())
+def handle_verify_otp(event=None): asyncio.ensure_future(_verify_otp())
+def handle_logout(event=None): asyncio.ensure_future(_logout())
+def handle_rename(event=None): asyncio.ensure_future(_rename())
+def handle_update_email(event=None): asyncio.ensure_future(_update_email())
+def handle_update_password(event=None): asyncio.ensure_future(_update_password())
+def handle_toggle_mfa(event=None): asyncio.ensure_future(_toggle_mfa())
+def handle_signout_everywhere(event=None): asyncio.ensure_future(_signout_everywhere())
+def handle_refresh_profiles(event=None): asyncio.ensure_future(_sync_and_render())
 
 
-def handle_login(event=None):
-    global pending_2fa
-    username = (document.getElementById("login-user").value or "").strip()
-    password = document.getElementById("login-pass").value or ""
-    users = load_users()
-    user_obj = users.get(username)
-    if not user_obj or user_obj.get("password") != password:
-        window.alert("Invalid username or password.")
-        return
-    if user_obj.get("mfa_enabled", False):
-        code = gen6()
-        pending_2fa = {"username": username, "code": code}
-        document.getElementById("login-2fa-box").style.display = "block"
-        print(f"[Yextras PyScript 2FA Code] {code}")
-        window.alert(f"Demo 2FA code for {user_obj.get('email')}: {code}")
-        return
-    set_current_user(username)
-    window.alert(f"Welcome back, {username}.")
-    render_auth_ui()
+def _on_bridge_ready(event=None):
+    asyncio.ensure_future(_sync_and_render())
 
 
-def handle_verify_login_2fa(event=None):
-    global pending_2fa
-    code = (document.getElementById("login-2fa-code").value or "").strip()
-    if not pending_2fa or pending_2fa.get("code") != code:
-        window.alert("Invalid 6-digit code.")
-        return
-    set_current_user(pending_2fa["username"])
-    pending_2fa = None
-    document.getElementById("login-2fa-box").style.display = "none"
-    document.getElementById("login-2fa-code").value = ""
-    window.alert("2FA verified.")
-    render_auth_ui()
-
-
-def handle_logout(event=None):
-    set_current_user("")
-    render_auth_ui()
-
-
-def handle_rename(event=None):
-    old_name = get_current_user()
-    new_name = (document.getElementById("rename-input").value or "").strip()
-    users = load_users()
-    if not old_name or not new_name or new_name in users:
-        window.alert("Invalid or duplicate username.")
-        return
-    users[new_name] = users.pop(old_name)
-    save_users(users)
-    set_current_user(new_name)
-    document.getElementById("rename-input").value = ""
-    window.alert(f"Renamed to {new_name}.")
-    render_auth_ui()
-
-
-def handle_send_email_code(event=None):
-    global pending_email
-    email = (document.getElementById("email-input").value or "").strip()
-    if not email:
-        window.alert("Email is required.")
-        return
-    code = gen6()
-    pending_email = {"email": email, "code": code}
-    document.getElementById("email-verify-box").style.display = "block"
-    print(f"[Yextras PyScript Email Code] {code}")
-    window.alert(f"Demo verification code for {email}: {code}")
-
-
-def handle_confirm_email(event=None):
-    global pending_email
-    username = get_current_user()
-    code = (document.getElementById("email-code-input").value or "").strip()
-    if not pending_email or pending_email.get("code") != code:
-        window.alert("Invalid verification code.")
-        return
-    users = load_users()
-    if username in users:
-        users[username]["email"] = pending_email["email"]
-        save_users(users)
-    pending_email = None
-    document.getElementById("email-verify-box").style.display = "none"
-    document.getElementById("email-code-input").value = ""
-    document.getElementById("email-input").value = ""
-    window.alert("Email updated.")
-    render_auth_ui()
-
-
-def handle_password_change(event=None):
-    username = get_current_user()
-    cur = document.getElementById("old-pass-input").value or ""
-    nxt = document.getElementById("new-pass-input").value or ""
-    users = load_users()
-    if not username or users.get(username, {}).get("password") != cur:
-        window.alert("Current password is incorrect.")
-        return
-    if not nxt:
-        window.alert("New password cannot be empty.")
-        return
-    users[username]["password"] = nxt
-    save_users(users)
-    document.getElementById("old-pass-input").value = ""
-    document.getElementById("new-pass-input").value = ""
-    window.alert("Password updated.")
-
-
-def handle_toggle_mfa(event=None):
-    username = get_current_user()
-    users = load_users()
-    if username not in users:
-        return
-    users[username]["mfa_enabled"] = not bool(users[username].get("mfa_enabled", False))
-    save_users(users)
-    render_auth_ui()
-
-
-def handle_delete_account(event=None):
-    if not window.confirm("Delete your account permanently?"):
-        return
-    username = get_current_user()
-    users = load_users()
-    users.pop(username, None)
-    save_users(users)
-    set_current_user("")
-    render_auth_ui()
-    window.alert("Account deleted.")
-
-
+window.addEventListener("yextras-bridge-ready", create_proxy(_on_bridge_ready))
 apply_theme(window.localStorage.getItem(THEME_KEY) or "theme-obsidian")
-render_auth_ui()
 initial_hash = (window.location.hash or "").lstrip("#")
 if initial_hash in PAGES:
     show_page(initial_hash)
+
+asyncio.ensure_future(_sync_and_render())
 status = document.getElementById("py-status")
 if status:
-    status.textContent = "Browser Python (PyScript) ready."
+    status.textContent = "PyScript + Supabase bridge ready."
 </script>
 </body>
 </html>
