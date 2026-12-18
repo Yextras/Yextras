@@ -50,22 +50,9 @@ const STYLES = `
     border: 1px solid var(--border);
     border-radius: 14px;
   }
-  .yx-brand h1 {
-    margin: 0;
-    font-size: 24px;
-    letter-spacing: -0.02em;
-  }
-  .yx-brand p {
-    margin: 4px 0 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .yx-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
+  .yx-brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .yx-brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .yx-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .yx-badge {
     padding: 6px 10px;
     border-radius: 999px;
@@ -87,24 +74,10 @@ const STYLES = `
     display: grid;
     gap: 12px;
   }
-  .yx-card h2 {
-    margin: 0;
-    font-size: 17px;
-  }
-  .yx-sub {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.45;
-  }
-  .yx-field {
-    display: grid;
-    gap: 6px;
-  }
-  .yx-field label {
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .yx-card h2 { margin: 0; font-size: 17px; }
+  .yx-sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .yx-field { display: grid; gap: 6px; }
+  .yx-field label { font-size: 12px; color: var(--muted); }
   .yx-input, .yx-select {
     width: 100%;
     padding: 10px 12px;
@@ -114,15 +87,8 @@ const STYLES = `
     color: var(--text);
     font-size: 14px;
   }
-  .yx-input:focus, .yx-select:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  .yx-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .yx-input:focus, .yx-select:focus { outline: none; border-color: var(--accent); }
+  .yx-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .yx-btn {
     padding: 10px 14px;
     border-radius: 9px;
@@ -134,39 +100,19 @@ const STYLES = `
     cursor: pointer;
   }
   .yx-btn:hover { border-color: #3a4558; }
-  .yx-btn-primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: #ffffff;
-  }
+  .yx-btn-primary { border-color: var(--accent); background: var(--accent); color: #ffffff; }
   .yx-btn-primary:hover { background: var(--accent-hover); }
-  .yx-btn-danger {
-    border-color: var(--danger);
-    background: var(--danger);
-    color: #ffffff;
-  }
+  .yx-btn-danger { border-color: var(--danger); background: var(--danger); color: #ffffff; }
   .yx-btn-danger:hover { background: var(--danger-hover); }
-  .yx-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
-  table.yx-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
+  .yx-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table.yx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   table.yx-table th, table.yx-table td {
     padding: 10px 12px;
     border-bottom: 1px solid var(--border);
     text-align: left;
     white-space: nowrap;
   }
-  table.yx-table th {
-    background: var(--panel-2);
-    color: var(--muted);
-    font-weight: 600;
-  }
+  table.yx-table th { background: var(--panel-2); color: var(--muted); font-weight: 600; }
   .yx-log {
     margin: 0;
     padding: 14px;
@@ -190,6 +136,14 @@ function injectStyles() {
   document.head.appendChild(style);
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function formatError(err, stage) {
   const message = err?.message || String(err);
   const isFetch = message.toLowerCase().includes("failed to fetch");
@@ -199,7 +153,7 @@ function formatError(err, stage) {
     error: message,
     ...(isFetch
       ? {
-          hint: "Browser fetch failed. Check: (1) valid Publishable/anon key in SUPABASE_ANON_KEY, (2) project edmlsjtbcsixpojejrhy is active/not paused, (3) Site URL & Redirect URLs in Supabase Auth, (4) Shields/ad-blockers/VPN/DNS for *.supabase.co."
+          hint: "Browser fetch failed. Check: (1) project edmlsjtbcsixpojejrhy is active/not paused, (2) Site URL & Redirect URLs in Supabase Auth, (3) Shields/ad-blockers/VPN/DNS for *.supabase.co."
         }
       : {})
   };
@@ -308,8 +262,7 @@ function renderShell() {
 function writeLog(entry) {
   const el = document.getElementById("yx-log");
   if (!el) return;
-  const payload = { time: new Date().toISOString(), ...entry };
-  el.textContent = JSON.stringify(payload, null, 2);
+  el.textContent = JSON.stringify({ time: new Date().toISOString(), ...entry }, null, 2);
 }
 
 function setBadges({ role = "guest", mfa = false, banned = false, reason = "" }) {
@@ -366,26 +319,11 @@ export async function loadProfilesTable() {
   }
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 export async function refreshSessionAndProfile() {
   const statusEl = document.getElementById("yx-status-text");
   const summaryEl = document.getElementById("yx-profile-summary");
   const adminEl = document.getElementById("admin");
   const usernameInput = document.getElementById("yx-display-username");
-
-  if (SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY") {
-    if (statusEl) statusEl.textContent = "Set SUPABASE_ANON_KEY to your Publishable/anon key before testing.";
-    setBadges({ role: "unconfigured" });
-    writeLog({ ok: false, stage: "config", error: "SUPABASE_ANON_KEY placeholder is still set." });
-    return;
-  }
 
   try {
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
