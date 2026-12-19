@@ -16,6 +16,10 @@ python -m http.server 5173
 
 Opening `index.html` straight from disk won't work, because browsers block ES modules on `file://`.
 
+## Shipping a change
+
+GitHub Pages tells browsers to cache files for 10 minutes. When you change `portal.js` or anything in `styles/`, bump the `?v=` number on their links in `index.html` (for example `?v=2` to `?v=3`). Otherwise a visitor can get the new page with an old cached script, which looks broken until the cache expires.
+
 ## Layout
 
 ```
