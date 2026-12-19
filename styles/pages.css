@@ -135,10 +135,10 @@
 .vhs .sub, .vhs .lede { color: #B9B08A; }
 .vhs-hud { display: flex; justify-content: space-between; gap: 12px; font: 22px/1 var(--font-px-sm); color: #D9CF96; letter-spacing: 0.04em; }
 .rec { display: inline-flex; align-items: center; gap: 9px; }
-.rec::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #FF3B30; box-shadow: 0 0 10px #FF3B30; }
+.rec::before { content: ""; width: 9px; height: 9px; background: #FF3B30; }
 .noclip-title {
   font-family: var(--font-px); color: #F4ECB4; letter-spacing: 0.01em;
-  text-shadow: -1.5px 0 rgba(255, 70, 70, 0.45), 1.5px 0 rgba(70, 200, 255, 0.4), 0 0 22px rgba(240, 225, 140, 0.35);
+  text-shadow: -1.5px 0 rgba(255, 70, 70, 0.45), 1.5px 0 rgba(70, 200, 255, 0.4);
 }
 .btn-nc { --fill: #E4D68C; --rim: #F6EEC1; --ink: #1A170A; --ring: #1A170A; }
 .btn-nc:hover { --rim: #FFF8D8; --fill: #EEE19C; }
