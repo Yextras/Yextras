@@ -1,0 +1,136 @@
+/* Buttons, segmented controls, fields, cards, notices, toasts and dialogs */
+
+/* Buttons */
+.btn {
+  --s: 3px; --fill: var(--slab-3); --rim: var(--line-2); --ink: var(--text); --ring: var(--torch);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 46px; padding: 0 18px; border: 0; background: var(--rim); color: var(--ink);
+  font: 650 15px/1 var(--font-ui); font-stretch: 94%; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s var(--ease-out), background-color 0.15s;
+}
+.btn::before {
+  content: ""; position: absolute; inset: 1px; z-index: -1; clip-path: inherit; background: var(--fill);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.07);
+  transition: background-color 0.15s;
+}
+.btn:hover { --rim: var(--torch); }
+.btn:active { transform: translateY(1px); }
+.btn:active::before { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(0, 0, 0, 0.14); }
+.btn:focus-visible { outline: none; }
+.btn:focus-visible::after { content: ""; position: absolute; inset: 4px; border: 2px solid var(--ring); pointer-events: none; }
+.btn-primary { --fill: var(--torch); --rim: var(--torch-hi); --ink: var(--on-torch); --ring: var(--on-torch); }
+.btn-primary::before { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.24), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.btn-primary:hover { --rim: #FFE6B5; --fill: #FFC266; }
+.btn-danger { --fill: var(--redstone); --rim: #FF8E9B; --ink: #fff; --ring: #fff; }
+.btn-danger:hover { --rim: #FFC2C9; }
+.btn-quiet { --fill: transparent; --rim: transparent; --ink: var(--muted); }
+.btn-quiet::before { box-shadow: none; }
+.btn-quiet:hover { --rim: var(--line-2); --ink: var(--text); }
+.btn.is-done { --fill: var(--emerald); --rim: var(--emerald-ink); --ink: #06140D; }
+.btn:disabled:not([aria-busy="true"]) { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn[aria-busy="true"] { color: transparent; cursor: progress; }
+.btn[aria-busy="true"]::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -15px;
+  background: var(--ink); animation: busy 0.9s steps(1) infinite;
+}
+@keyframes busy {
+  0% { box-shadow: 12px 0 transparent, 24px 0 transparent; }
+  33% { box-shadow: 12px 0 var(--ink), 24px 0 transparent; }
+  66%, 100% { box-shadow: 12px 0 var(--ink), 24px 0 var(--ink); }
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Segmented controls */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--night); border: 1px solid var(--line); box-shadow: var(--slot-shadow); }
+.seg button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 0; background: transparent;
+  color: var(--muted); font: 600 14px/1 var(--font-ui); cursor: pointer; transition: color 0.15s, background-color 0.15s;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] {
+  background: var(--slab-3); color: var(--text); box-shadow: inset 0 -3px 0 var(--torch);
+}
+.seg button:focus-visible { outline: 2px solid var(--torch); outline-offset: -2px; }
+
+/* Fields look like inventory slots */
+.form { display: grid; gap: 16px; }
+.form > .seg { justify-self: start; }
+.field { display: grid; gap: 7px; }
+.field label { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.field .hint { font-size: 13px; color: var(--dim); }
+.field-error { font-size: 13px; font-weight: 600; color: var(--redstone-ink); }
+.field-error:empty { display: none; }
+.input {
+  width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 0;
+  background: var(--night); color: var(--text); font: 500 16px/1.2 var(--font-ui);
+  box-shadow: var(--slot-shadow); transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder { color: var(--dim); }
+.input:hover { border-color: var(--line-2); }
+.input:focus { outline: none; border-color: var(--torch); box-shadow: var(--slot-shadow), 0 0 0 3px color-mix(in srgb, var(--torch) 30%, transparent); }
+.input[aria-invalid="true"] { border-color: var(--redstone); }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 16px; }
+fieldset:disabled { opacity: 0.55; }
+
+/* Cards: the outer box is the 1px rim, ::before is the surface */
+.card {
+  --s: 5px; --rim: var(--line); --surface: var(--slab);
+  position: relative; isolation: isolate; display: grid; gap: 16px; align-content: start;
+  padding: 26px; background: var(--rim); min-width: 0;
+}
+.card::before { content: ""; position: absolute; inset: 1px; z-index: -1; clip-path: inherit; background: var(--surface); }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+
+/* Notices, ban banner, toasts, dialog */
+.notice {
+  --s: 3px; --tone: var(--redstone);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 14px 16px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--slab)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+.notice[data-tone="success"] { --tone: var(--emerald); }
+.notice[data-tone="info"] { --tone: var(--torch); }
+.notice > .px-icon { grid-row: span 2; margin-top: 2px; color: var(--tone); }
+.notice-title { font-weight: 700; font-size: 15px; }
+.notice-body { color: var(--muted); font-size: 14px; }
+.notice.is-new { animation: notice-in 0.3s var(--ease-out); }
+.notice.is-new[data-tone="error"] { animation: notice-in 0.3s var(--ease-out), nudge 0.36s ease-out; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes nudge { 20% { translate: -4px 0; } 45% { translate: 3px 0; } 70% { translate: -2px 0; } 100% { translate: 0 0; } }
+.ban-banner { --tone: var(--redstone); grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.ban-banner > .px-icon { grid-row: auto; margin: 0; }
+
+.toasts {
+  position: fixed; right: 20px; bottom: 20px; z-index: 80; display: grid; gap: 10px; justify-items: end;
+  pointer-events: none;
+}
+.toast {
+  --s: 3px; --tone: var(--emerald);
+  display: flex; align-items: center; gap: 12px; max-width: min(400px, calc(100vw - 32px)); padding: 13px 18px 13px 14px;
+  background: var(--slab-3); color: var(--text); font-weight: 600; font-size: 14.5px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: auto; animation: toast-in 0.36s var(--ease-pop) both;
+}
+.toast[data-tone="error"] { --tone: var(--redstone); }
+.toast > .px-icon { color: var(--tone); }
+.toast.is-leaving { animation: toast-out 0.22s ease-in both; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
+
+dialog.modal {
+  width: min(500px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible;
+}
+dialog.modal::backdrop { background: rgba(6, 5, 4, 0.78); }
+dialog.modal[open] { animation: modal-in 0.34s var(--ease-pop); }
+dialog.modal[open]::backdrop { animation: fade-in 0.25s ease-out; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+@keyframes fade-in { from { opacity: 0; } }
+.modal-panel { --s: 6px; --rim: var(--redstone); padding: 30px 28px 26px; gap: 18px; }
+.modal-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.modal-close:hover { color: var(--text); }
+.modal-close:focus-visible { outline: 2px solid var(--torch); outline-offset: -2px; }
+.modal-icon { width: 54px; height: 54px; color: var(--redstone); }
+.reason { display: grid; gap: 6px; padding: 14px 16px; background: var(--night); border: 1px solid var(--line); box-shadow: var(--slot-shadow); }
+.reason-label { font-size: 12.5px; color: var(--muted); }
+.reason p { font-weight: 600; overflow-wrap: anywhere; }
