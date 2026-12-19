@@ -1,47 +1,55 @@
-# Yextras
+<p align="center">
+  <a href="https://yextras.github.io/Yextras/">
+    <img src="assets/readme/banner.svg" width="100%" alt="Yextras, built from amber pixel blocks above a row of grass blocks at night">
+  </a>
+</p>
 
-Community hub for the Yextras YouTube channel, the Nobel SMP Minecraft server (`nobelsmpscripted.mcsh.gg`), the Yextras Discord and NoClip Horror.
+<p align="center">
+  <b>Minecraft videos, the Nobel SMP server and a community that plays together.</b>
+</p>
 
-Live at https://yextras.github.io/Yextras/
+<p align="center">
+  <a href="https://yextras.github.io/Yextras/"><img alt="Website: yextras.github.io" src="https://img.shields.io/badge/Website-yextras.github.io-FFB547?style=for-the-badge&labelColor=171514"></a>
+  <a href="https://discord.gg/rXby9EMHyP"><img alt="Discord: join the server" src="https://img.shields.io/badge/Discord-Join_the_server-FFB547?style=for-the-badge&logo=discord&logoColor=FFB547&labelColor=171514"></a>
+  <a href="https://www.youtube.com/@Yextras"><img alt="YouTube: @Yextras" src="https://img.shields.io/badge/YouTube-%40Yextras-FFB547?style=for-the-badge&logo=youtube&logoColor=FFB547&labelColor=171514"></a>
+</p>
 
-## Run it locally
+<br>
 
-There is no build step. Serve the folder with any static server and open it:
+## Nobel SMP
 
-```sh
-npx serve .
-# or
-python -m http.server 5173
-```
+Survival multiplayer for the Yextras community. Bring friends, build something, stay for the nights.
 
-Opening `index.html` straight from disk won't work, because browsers block ES modules on `file://`.
+| Edition | Server address | Port |
+| :-- | :-- | :-- |
+| Java | `nobelsmpscripted.mcsh.gg` | default |
+| Bedrock | `nobelsmpscripted.mcsh.gg` | `19132` |
 
-## Shipping a change
+Open **Multiplayer** (or **Servers** on Bedrock), choose **Add Server**, paste the address and join. Can't connect? Ask in the [Yextras Discord](https://discord.gg/rXby9EMHyP).
 
-GitHub Pages tells browsers to cache files for 10 minutes. When you change `portal.js` or anything in `styles/`, bump the `?v=` number on their links in `index.html` (for example `?v=2` to `?v=3`). Otherwise a visitor can get the new page with an old cached script, which looks broken until the cache expires.
+<br>
 
-## Layout
+## NoClip Horror
 
-```
-index.html          page shell, fonts, stylesheets, theme set before first paint
-portal.js           entry: boots the app and exposes window.YextrasPortal
-src/
-  config.js         URLs, server address, invites, routes
-  supabase.js       lazy Supabase client
-  account.js        session, sign in / sign up, profile, ban state
-  admin.js          staff moderation table and actions
-  router.js         hash routes (#/home, #/minecraft, #/social, #/noclip, #/settings)
-  errors.js         turns Supabase errors into plain messages
-  ui.js             notices, toasts, busy buttons, copy IP, ban dialog
-  theme.js          dark / light theme
-  pixel.js          pixel icons and the block wordmark
-  motion/           intro loader, block wipe, reticle, wordmark, 3D block, embers
-  views/            markup for each page
-styles/
-  tokens.css        colours, fonts, spacing (dark, light and NoClip palettes)
-  base.css          reset, header, navigation, type
-  components.css    buttons, inputs, cards, notices, dialog
-  pages.css         page-specific layout
-  responsive.css    tablet and phone
-  motion.css        animation, with prefers-reduced-motion respected
-```
+<a href="https://discord.gg/5hnEsHjDqh">
+  <img src="assets/readme/noclip.svg" width="100%" alt="NoClip Horror title on a flickering VHS screen with a red REC light">
+</a>
+
+Our horror side project, with its own Discord and a Roblox game in development.
+
+<a href="https://discord.gg/5hnEsHjDqh"><img alt="NoClip: join the Discord" src="https://img.shields.io/badge/NoClip-Join_the_Discord-E4D68C?style=for-the-badge&logo=discord&logoColor=E4D68C&labelColor=16140B"></a>
+
+<br>
+
+## Find us
+
+| | |
+| :-- | :-- |
+| **Website** | [yextras.github.io/Yextras](https://yextras.github.io/Yextras/) |
+| **Discord** | [discord.gg/rXby9EMHyP](https://discord.gg/rXby9EMHyP) |
+| **YouTube** | [@Yextras](https://www.youtube.com/@Yextras) |
+| **NoClip Discord** | [discord.gg/5hnEsHjDqh](https://discord.gg/5hnEsHjDqh) |
+
+<br>
+
+<sub>This repository is also the source of the Yextras website, published with GitHub Pages.</sub>
