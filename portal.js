@@ -16,8 +16,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 const CSS = `
   :root {
-    --bg: #050608; --panel: #0c0e13; --panel-2: #11151d; --border: #1f2530;
-    --text: #f3f6fb; --muted: #9aa6b8;
+    --bg: #ffffff; --panel: #ffffff; --panel-2: #f3f5f9; --border: #dde2ea;
+    --text: #111827; --muted: #5b6678;
     --accent: #2563eb; --accent-hover: #3b82f6;
     --danger: #dc2626; --danger-hover: #ef4444;
   }
@@ -71,18 +71,18 @@ const CSS = `
   th { background: var(--panel-2); color: var(--muted); font-weight: 600; }
   .log {
     margin: 0; padding: 14px; border-radius: 10px; border: 1px solid var(--border);
-    background: #040507; color: #cfe0ff; font-size: 12px; line-height: 1.5;
+    background: #f6f8fb; color: #1e293b; font-size: 12px; line-height: 1.5;
     overflow: auto; max-height: 300px;
   }
-  .noclip { border-color: #1d3557; background: linear-gradient(180deg, #070a10 0%, #0b111c 100%); }
+  .noclip { border-color: #bfd3f2; background: linear-gradient(180deg, #ffffff 0%, #eef4fd 100%); }
   .noclip-banner {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 14px 16px; border-radius: 10px; border: 1px solid #1e3a5f; background: #06090f;
+    padding: 14px 16px; border-radius: 10px; border: 1px solid #bfd3f2; background: #f7faff;
   }
-  .noclip-title { margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; }
+  .noclip-title { margin: 0; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: #1d4ed8; }
   .coming-soon {
-    margin: 0; padding: 14px 16px; border-radius: 10px; border: 1px dashed #2b4c7e;
-    background: #05080d; color: #dbeafe; font-size: 15px; font-weight: 600; letter-spacing: 0.03em;
+    margin: 0; padding: 14px 16px; border-radius: 10px; border: 1px dashed #93b4e8;
+    background: #f7faff; color: #1e3a8a; font-size: 15px; font-weight: 600; letter-spacing: 0.03em;
   }
   .hidden { display: none !important; }
 `;
