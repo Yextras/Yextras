@@ -1,0 +1,53 @@
+/* Tablet and phone layouts */
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .tile-server, .tile-noclip { grid-column: span 12; }
+  .tile-social, .tile-account { grid-column: span 6; }
+  .account-card, .profile-card { grid-column: span 12; }
+  .split { grid-template-columns: 1fr; }
+}
+
+/* Phone: navigation moves to a bottom tab bar */
+@media (max-width: 760px) {
+  :root { --header-h: 60px; }
+  .topbar-inner { padding: 0 16px; gap: 12px; }
+  .brand { font-size: 28px; }
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+    padding: 0 4px env(safe-area-inset-bottom); background: var(--night-2); border-top: 1px solid var(--line);
+  }
+  .nav-item { flex-direction: column; justify-content: center; gap: 6px; height: 62px; padding: 0 2px; font-size: 11.5px; font-stretch: 90%; }
+  .nav-item .px-icon { width: 20px; height: 20px; }
+  .nav-item[aria-current="page"]::after { top: -1px; bottom: auto; left: 28%; right: 28%; }
+  .chip { height: 40px; padding: 0 10px 0 5px; }
+  .chip-avatar { width: 28px; height: 28px; }
+  .chip-role { display: none; }
+  .main { padding: 18px 16px calc(100px + env(safe-area-inset-bottom)); gap: 16px; }
+  .page { gap: 16px; }
+  .card { padding: 20px; }
+  .tiles, .settings-grid { gap: 12px; }
+  .tile-server, .tile-social, .tile-noclip, .tile-account { grid-column: span 12; }
+  .tile-server { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; }
+  .cube-scene { --cube: 74px; }
+  .social-grid, .form-row { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .stats > div { grid-template-columns: 1fr auto; align-items: center; }
+  .appearance-card, .ip-strip { grid-template-columns: 1fr; }
+  .hero { gap: 22px; padding-top: 12px; }
+  .hero-row { gap: 18px; }
+  .hero-row > * { width: 100%; }
+  .ip-plate { flex-wrap: wrap; padding: 14px; }
+  .ip-plate .btn { width: 100%; }
+  .actions > .btn { flex: 1 1 auto; }
+  .toasts { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); justify-items: stretch; }
+  .toast { max-width: none; }
+  .debug summary { padding: 16px 20px; }
+  .debug-body { padding: 0 16px 16px; }
+}
+@media (max-width: 380px) {
+  .tile-server { grid-template-columns: 1fr; }
+  .tile-server .tile-art { display: none; }
+  .nav-item { font-size: 10.5px; }
+}

@@ -1,0 +1,120 @@
+/* Keyframes, motion layer and reduced-motion rules.
+   Everything here is decoration on top of a page that already works without it. */
+
+:root {
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Intro loader: first visit per session only */
+.loader {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: var(--night); color: var(--text);
+}
+.loader-frame {
+  --bracket: var(--torch);
+  position: relative; display: grid; justify-items: center; gap: 16px;
+  padding: 44px 56px; min-width: min(360px, 78vw);
+}
+.loader-frame::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  --l: 18px; --w: 2px;
+  background:
+    linear-gradient(var(--bracket) 0 0) top left / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) top left / var(--w) var(--l),
+    linear-gradient(var(--bracket) 0 0) top right / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) top right / var(--w) var(--l),
+    linear-gradient(var(--bracket) 0 0) bottom left / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) bottom left / var(--w) var(--l),
+    linear-gradient(var(--bracket) 0 0) bottom right / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  animation: bracket-in 0.7s var(--ease-expo) both;
+}
+@keyframes bracket-in { from { inset: 40%; opacity: 0; } }
+.loader-count { display: flex; align-items: flex-start; gap: 4px; font: 112px/0.82 var(--font-px); }
+.loader-count small { font-size: 34px; color: var(--torch-ink); }
+.loader-num { min-width: 2.2ch; text-align: right; }
+.loader-cells { display: grid; grid-template-columns: repeat(10, 14px); gap: 5px; }
+.loader-cells i { height: 14px; background: var(--slab-3); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); transition: background-color 0.12s; }
+.loader-cells i.on { background: var(--torch); box-shadow: inset 0 -3px 0 rgba(130, 55, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.4); }
+.loader-label { font: 22px/1 var(--font-px-sm); color: var(--muted); letter-spacing: 0.04em; }
+.loader.is-leaving { animation: loader-out 0.75s var(--ease-io) forwards; }
+.loader.is-leaving .loader-frame::before { animation: bracket-out 0.5s var(--ease-io) forwards; }
+@keyframes loader-out { 0% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 100% 0); } }
+@keyframes bracket-out { to { inset: -60vh -60vw; opacity: 0; } }
+
+/* Hero entrance after the intro */
+html.intro-pending .hero .reveal,
+html.intro-pending .tiles .reveal { opacity: 0; }
+.is-revealing .reveal { animation: reveal-up 0.9s var(--ease-expo) both; animation-delay: calc(var(--i, 0) * 80ms + 650ms); }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* Route change: a canvas of blocks covers and uncovers the screen */
+.wipe { position: fixed; inset: 0; z-index: 150; width: 100%; height: 100%; pointer-events: none; }
+.wipe.is-active { pointer-events: auto; }
+
+/* Target-lock reticle (desktop pointers only) */
+.reticle {
+  --bracket: var(--torch); --l: 10px; --w: 2px;
+  position: fixed; left: 0; top: 0; z-index: 120; width: 0; height: 0;
+  pointer-events: none; opacity: 0; transition: opacity 0.18s ease-out;
+  background:
+    linear-gradient(var(--bracket) 0 0) top left / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) top left / var(--w) var(--l),
+    linear-gradient(var(--bracket) 0 0) top right / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) top right / var(--w) var(--l),
+    linear-gradient(var(--bracket) 0 0) bottom left / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) bottom left / var(--w) var(--l),
+    linear-gradient(var(--bracket) 0 0) bottom right / var(--l) var(--w),
+    linear-gradient(var(--bracket) 0 0) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  will-change: transform, width, height;
+}
+.reticle.is-locked { opacity: 1; }
+:root[data-theme="light"] .reticle { --bracket: var(--torch-ink); }
+
+/* Title decode */
+.scramble-glyph { color: var(--torch-ink); }
+:root[data-route="noclip"] .scramble-glyph { color: #F4ECB4; opacity: 0.7; }
+
+/* Wordmark: blocks lift toward the pointer once built */
+.wordmark .wm-b { transition: none; }
+.wordmark.is-interactive { cursor: pointer; }
+
+/* Embers rise behind the hero wordmark */
+.embers { position: absolute; inset: -12% -6% 0; z-index: -1; width: 112%; height: 112%; pointer-events: none; }
+
+/* NoClip arrival glitch */
+.noclip-title.is-glitching { animation: vhs-glitch 0.75s steps(1) both !important; }
+@keyframes vhs-glitch {
+  0% { transform: translateX(-10px) skewX(-10deg); text-shadow: -8px 0 rgba(255, 60, 60, 0.75), 8px 0 rgba(60, 200, 255, 0.75); opacity: 0.6; }
+  12% { transform: translateX(7px); clip-path: inset(10% 0 52% 0); opacity: 1; }
+  24% { transform: translateX(-4px) skewX(6deg); clip-path: inset(48% 0 8% 0); }
+  36% { transform: translateX(3px); clip-path: none; text-shadow: -4px 0 rgba(255, 60, 60, 0.6), 4px 0 rgba(60, 200, 255, 0.6); }
+  52% { transform: none; opacity: 0.4; }
+  60% { opacity: 1; }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .noclip-title { animation: fluoro 7s steps(1) infinite; }
+  .rec::before { animation: rec-blink 1.6s steps(1) infinite; }
+  .cube-float { animation: cube-float 5s ease-in-out infinite; }
+  .cube-shadow { animation: cube-shadow 5s ease-in-out infinite; }
+}
+@keyframes cube-float { 50% { transform: translateY(-9px); } }
+@keyframes cube-shadow { 50% { transform: scale(0.84); opacity: 0.7; } }
+@keyframes fluoro {
+  0%, 40%, 43%, 46%, 79%, 100% { opacity: 1; }
+  41% { opacity: 0.35; } 44.5% { opacity: 0.65; } 78.4% { opacity: 0.45; }
+}
+@keyframes rec-blink { 50% { opacity: 0.15; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important; transition-duration: 0.01ms !important;
+  }
+  .loader, .wipe, .reticle, .embers { display: none !important; }
+}

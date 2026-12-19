@@ -1,0 +1,54 @@
+/* Design tokens: night (default), day, and the NoClip palette */
+
+:root {
+  color-scheme: dark;
+  --night: #0C0B0A; --night-2: #11100E;
+  --slab: #171514; --slab-2: #1C1A18; --slab-3: #26221F;
+  --line: #302B27; --line-2: #4A423B;
+  --text: #F2EEE8; --muted: #ABA399; --dim: #888076;
+  --torch: #FFB547; --torch-hi: #FFD68C; --torch-ink: #FFC266; --on-torch: #1C1204;
+  --redstone: #FF5468; --redstone-ink: #FF8C99;
+  --emerald: #4BD69B; --emerald-ink: #7BE3B6;
+  --grid: rgba(255, 225, 190, 0.04);
+  --slot-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.38), inset -1px -1px 0 rgba(255, 255, 255, 0.03);
+  --wm-1: #FFF3D6; --wm-2: #FFC35F; --wm-3: #EE7430;
+  --hero-glow: rgba(255, 140, 50, 0.16);
+  --torch-glow: rgba(255, 150, 60, 0.11);
+  
+  --font-ui: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-px: "Jersey 20", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-px-sm: "Jersey 10", "Jersey 20", ui-sans-serif, system-ui, sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --header-h: 68px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  --s: 4px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --night: #EBEBE8; --night-2: #F4F4F2;
+  --slab: #FFFFFF; --slab-2: #F5F5F3; --slab-3: #E8E8E4;
+  --line: #D6D6D0; --line-2: #B3B3AB;
+  --text: #161614; --muted: #55554F; --dim: #72726B;
+  --torch: #FFB13D; --torch-hi: #FFCB78; --torch-ink: #8F4C00; --on-torch: #1C1204;
+  --redstone: #D3263B; --redstone-ink: #B01F31;
+  --emerald: #168A57; --emerald-ink: #12734A;
+  --grid: rgba(40, 36, 30, 0.06);
+  --slot-shadow: inset 2px 2px 0 rgba(30, 26, 20, 0.08);
+  --wm-1: #FFB547; --wm-2: #F08A2A; --wm-3: #B9501A;
+  --hero-glow: rgba(255, 170, 80, 0.22);
+  --torch-glow: transparent;
+}
+
+/* Entering NoClip swaps the whole palette, whatever the theme */
+:root[data-route="noclip"] {
+  color-scheme: dark;
+  --night: #0B0A06; --night-2: #121009;
+  --slab: #17150C; --slab-2: #1D1A0F; --slab-3: #272314;
+  --line: #353019; --line-2: #4C4526;
+  --text: #F0EACB; --muted: #B7AF89; --dim: #8A825D;
+  --torch: #E4D68C; --torch-hi: #F6EEC1; --torch-ink: #EADC8F; --on-torch: #1A170A;
+  --grid: rgba(216, 199, 106, 0.05);
+  --slot-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.4);
+  --torch-glow: rgba(235, 225, 150, 0.07);
+}
