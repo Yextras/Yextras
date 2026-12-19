@@ -22,6 +22,12 @@ export function describeError(err) {
   if (code === "email_not_confirmed" || has("email not confirmed")) {
     return { title: "Confirm your email first", body: "Open the confirmation link we emailed you, then sign in." };
   }
+  if (code === "otp_expired" || has("link is invalid or has expired")) {
+    return {
+      title: "That email link has expired",
+      body: "Each link works once. Try signing in. If your email still needs confirming, choose Create account with the same email to get a new link.",
+    };
+  }
   if (code === "user_already_exists" || code === "email_exists" || has("already registered")) {
     return { title: "That email already has an account", body: "Switch to Sign in, or use a different email." };
   }

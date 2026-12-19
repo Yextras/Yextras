@@ -213,7 +213,8 @@ async function handleSignUp() {
       const { data, error } = await sb.auth.signUp({
         email,
         password: $("password")?.value || "",
-        options: { data: { username } },
+        // Send the confirmation link back to this page, not Supabase's default Site URL.
+        options: { data: { username }, emailRedirectTo: window.location.origin + window.location.pathname },
       });
       if (error) {
         reportAuthError(error);
@@ -228,7 +229,7 @@ async function handleSignUp() {
           "auth-notice",
           "success",
           "Check your email",
-          `We sent a confirmation link to ${email}. Open it, then sign in here. Nothing there? Check spam, or sign in if you already have an account.`,
+          `We sent a confirmation link to ${email}. Open it and you'll be signed in. Nothing there? Check spam, or sign in if you already have an account.`,
         );
       } else {
         toast("Account created");

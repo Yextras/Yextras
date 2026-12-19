@@ -4,6 +4,7 @@
 //   src/config.js      URLs, server address, routes
 //   src/supabase.js    lazy Supabase client
 //   src/account.js     session, sign in/up, profile, ban states
+//   src/auth-callback.js  links from Supabase emails (confirm sign-up)
 //   src/admin.js       staff moderation
 //   src/router.js      hash routes and page transitions
 //   src/ui.js          notices, toasts, busy buttons, copy, ban dialog
@@ -11,6 +12,7 @@
 //   src/views/         markup for each page
 
 import { refreshSessionAndProfile, signOutAllSessions, wireAccount } from "./src/account.js";
+import { finishAuthCallback, takeAuthCallback } from "./src/auth-callback.js";
 import { loadProfilesTable, setUserBan, updateBanReason, wireAdmin } from "./src/admin.js";
 import { NOCLIP_DISCORD_URL } from "./src/config.js";
 import { prefersReducedMotion } from "./src/dom.js";
@@ -29,11 +31,19 @@ import { renderShell } from "./src/views/shell.js";
 export { supabase, refreshSessionAndProfile, loadProfilesTable, setUserBan, updateBanReason, signOutAllSessions, setYextrasRoute };
 
 loadSavedTheme();
+const authCallback = takeAuthCallback(); // before the router replaces the hash
 const firstRoute = routeFromHash();
 if (firstRoute === "home" && !prefersReducedMotion()) document.documentElement.classList.add("intro-pending");
 
 renderShell();
 applyTheme(document.documentElement.dataset.theme, { persist: false }); // sync the theme buttons
+// An email link opened in a tab that already has the site: catch it before the router's listeners.
+const catchAuthCallback = () => {
+  const callback = takeAuthCallback();
+  if (callback) finishAuthCallback(callback);
+};
+window.addEventListener("popstate", catchAuthCallback);
+window.addEventListener("hashchange", catchAuthCallback);
 wireRouter();
 wireAccount();
 wireAdmin();
@@ -58,7 +68,8 @@ getClient()
   .catch(() => {
     // refreshSessionAndProfile below reports the failure in the Account card
   });
-refreshSessionAndProfile();
+if (authCallback) finishAuthCallback(authCallback);
+else refreshSessionAndProfile();
 
 globalThis.YextrasPortal = {
   get supabase() {
