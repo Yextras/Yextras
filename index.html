@@ -1,12 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Yextras Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yextras</title>
+  <meta name="description" content="Yextras: the Nobel SMP Minecraft server, the Yextras Discord and YouTube channel, and the NoClip Horror hub.">
+  <meta name="theme-color" content="#0C0B0A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Crect width='9' height='9' fill='%230C0B0A'/%3E%3Cpath fill='%23FFB547' d='M2 1h1v2H2zM6 1h1v2H6zM3 3h1v1H3zM5 3h1v1H5zM4 4h1v4H4z'/%3E%3C/svg%3E">
+  <!-- Apply the saved theme before first paint so there's no flash -->
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("yextras:theme") === "light" ? "light" : "dark"; } catch (e) {}
+  </script>
+  <style>
+    html { background: #0C0B0A; color: #F2EEE8; }
+    html[data-theme="light"] { background: #EBEBE8; color: #161614; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Jersey+10&family=Jersey+20&display=swap">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/pages.css">
+  <link rel="stylesheet" href="./styles/responsive.css">
+  <link rel="stylesheet" href="./styles/motion.css">
+  <link rel="modulepreload" href="./portal.js">
 </head>
 <body>
   <div id="app"></div>
+  <noscript>Yextras needs JavaScript to run. The Nobel SMP address is nobelsmpscripted.mcsh.gg.</noscript>
   <script type="module" src="./portal.js"></script>
 </body>
 </html>
