@@ -1,4 +1,4 @@
-remove the verifcation part // Session, profile and sign-in flows. Ban and error states are shown in plain language.
+// Session, profile and sign-in flows. Ban and error states are shown in plain language.
 import { PROFILE_COLUMNS, ROLE_LABELS, SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
 import { $, val } from "./dom.js";
 import { describeError } from "./errors.js";
